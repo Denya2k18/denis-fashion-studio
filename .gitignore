@@ -1,0 +1,15 @@
+# Uploaded media (user-generated)
+data/uploads/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# OS
+Thumbs.db
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
