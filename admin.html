@@ -1,0 +1,1682 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Denis Fashion Studio — Admin</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d0d0f;
+  --surface:#141418;
+  --surface-hover:#1a1a20;
+  --border:#222;
+  --text:#e8e8ec;
+  --text-muted:#888;
+  --accent:#4d94ff;
+  --accent-hover:#3a7de6;
+  --danger:#e04040;
+  --danger-hover:#c03030;
+  --success:#34c759;
+  --radius:12px;
+  --radius-lg:16px;
+}
+html{font-size:16px}
+body{
+  font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  line-height:1.5;
+  min-height:100vh;
+}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* Toast */
+#toast-container{
+  position:fixed;top:20px;right:20px;z-index:9999;
+  display:flex;flex-direction:column;gap:8px;
+}
+.toast{
+  padding:12px 20px;border-radius:var(--radius);
+  font-size:14px;font-weight:500;
+  animation:toast-in .3s ease;
+  max-width:360px;word-break:break-word;
+  box-shadow:0 4px 20px rgba(0,0,0,.5);
+}
+.toast.error{background:var(--danger);color:#fff}
+.toast.success{background:var(--success);color:#fff}
+.toast.info{background:var(--accent);color:#fff}
+@keyframes toast-in{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+
+/* Login */
+#login-screen{
+  display:flex;align-items:center;justify-content:center;
+  min-height:100vh;padding:20px;
+}
+.login-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius-lg);padding:48px 40px;
+  width:100%;max-width:400px;text-align:center;
+}
+.login-card h1{font-size:20px;font-weight:600;margin-bottom:8px}
+.login-card p{font-size:14px;color:var(--text-muted);margin-bottom:32px}
+.login-card input{
+  width:100%;padding:12px 16px;
+  background:var(--bg);border:1px solid var(--border);
+  border-radius:var(--radius);color:var(--text);
+  font-size:15px;margin-bottom:16px;
+  transition:border-color .2s;
+}
+.login-card input:focus{outline:none;border-color:var(--accent)}
+.login-card button{
+  width:100%;padding:12px;
+  background:var(--accent);color:#fff;
+  border:none;border-radius:var(--radius);
+  font-size:15px;font-weight:600;cursor:pointer;
+  transition:background .2s;
+}
+.login-card button:hover{background:var(--accent-hover)}
+.login-error{color:var(--danger);font-size:13px;margin-bottom:12px;display:none}
+
+/* Top bar */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:20px 32px;border-bottom:1px solid var(--border);
+  background:var(--surface);position:sticky;top:0;z-index:100;
+}
+.topbar h1{font-size:20px;font-weight:600}
+.topbar-actions{display:flex;align-items:center;gap:12px}
+.btn{
+  padding:8px 16px;border-radius:var(--radius);
+  font-size:14px;font-weight:500;cursor:pointer;
+  border:1px solid transparent;transition:all .2s;
+  display:inline-flex;align-items:center;gap:6px;
+}
+.btn-primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn-primary:hover{background:var(--accent-hover)}
+.btn-secondary{background:transparent;color:var(--text-muted);border-color:var(--border)}
+.btn-secondary:hover{color:var(--text);border-color:var(--text-muted)}
+.btn-danger{background:var(--danger);color:#fff;border-color:var(--danger)}
+.btn-danger:hover{background:var(--danger-hover)}
+.btn-sm{padding:6px 10px;font-size:12px}
+.btn-icon{padding:6px 8px;font-size:16px;background:transparent;border:1px solid var(--border);border-radius:8px}
+.btn-icon:hover{background:var(--surface-hover);border-color:var(--text-muted)}
+
+/* Project list */
+#list-screen{display:none}
+.project-table{width:100%;border-collapse:collapse}
+.project-table th{
+  text-align:left;padding:12px 16px;
+  font-size:12px;font-weight:600;text-transform:uppercase;
+  letter-spacing:.5px;color:var(--text-muted);
+  border-bottom:1px solid var(--border);
+}
+.project-table td{
+  padding:14px 16px;border-bottom:1px solid var(--border);
+  font-size:14px;vertical-align:middle;
+}
+.project-table tr:hover td{background:var(--surface-hover)}
+.project-table tr:nth-child(even) td{background:rgba(255,255,255,.01)}
+.project-table tr:nth-child(even):hover td{background:var(--surface-hover)}
+.badge{
+  display:inline-block;padding:3px 10px;border-radius:20px;
+  font-size:12px;font-weight:500;
+}
+.badge-visible{background:rgba(52,199,89,.15);color:var(--success)}
+.badge-hidden{background:rgba(136,136,136,.15);color:var(--text-muted)}
+.actions-cell{display:flex;gap:6px}
+.empty-state{
+  text-align:center;padding:80px 20px;color:var(--text-muted);
+}
+.empty-state p{font-size:16px;margin-bottom:16px}
+.list-container{padding:0 32px 32px}
+
+/* Editor */
+#editor-screen{display:none}
+.editor-container{max-width:800px;margin:0 auto;padding:32px}
+.editor-container h2{font-size:22px;font-weight:600;margin-bottom:24px}
+.form-section{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius-lg);padding:24px;margin-bottom:20px;
+}
+.form-section h3{
+  font-size:14px;font-weight:600;text-transform:uppercase;
+  letter-spacing:.5px;color:var(--text-muted);margin-bottom:16px;
+  padding-bottom:8px;border-bottom:1px solid var(--border);
+}
+.form-group{margin-bottom:16px}
+.form-group:last-child{margin-bottom:0}
+.form-group label{
+  display:block;font-size:13px;font-weight:500;
+  color:var(--text-muted);margin-bottom:6px;
+}
+.form-group input[type="text"],
+.form-group textarea{
+  width:100%;padding:12px 16px;
+  background:var(--bg);border:1px solid var(--border);
+  border-radius:var(--radius);color:var(--text);
+  font-size:14px;font-family:inherit;
+  transition:border-color .2s;resize:vertical;
+}
+.form-group input[type="text"]:focus,
+.form-group textarea:focus{outline:none;border-color:var(--accent)}
+.form-group textarea{line-height:1.6}
+
+/* File upload */
+.file-upload-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.file-upload-row input[type="file"]{
+  font-size:13px;color:var(--text-muted);
+  max-width:240px;
+}
+.file-upload-row input[type="file"]::file-selector-button{
+  padding:6px 12px;border-radius:8px;border:1px solid var(--border);
+  background:var(--surface-hover);color:var(--text);
+  font-size:13px;cursor:pointer;margin-right:8px;
+}
+.file-upload-row input[type="file"]::file-selector-button:hover{
+  border-color:var(--accent);
+}
+.file-preview{
+  width:80px;height:50px;border-radius:8px;
+  object-fit:cover;border:1px solid var(--border);
+  background:var(--bg);
+}
+.file-preview-placeholder{
+  width:80px;height:50px;border-radius:8px;
+  border:1px dashed var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px;color:var(--text-muted);
+}
+.upload-url{
+  font-size:12px;color:var(--accent);
+  word-break:break-all;margin-top:4px;
+}
+
+/* Dynamic lists */
+.dynamic-list{display:flex;flex-direction:column;gap:10px}
+.dynamic-item{
+  display:flex;align-items:flex-start;gap:8px;
+  padding:12px;background:var(--bg);
+  border:1px solid var(--border);border-radius:var(--radius);
+}
+.dynamic-item input[type="text"],
+.dynamic-item textarea{
+  flex:1;padding:8px 12px;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:8px;color:var(--text);font-size:13px;
+  font-family:inherit;
+}
+.dynamic-item input[type="text"]:focus,
+.dynamic-item textarea:focus{outline:none;border-color:var(--accent)}
+.dynamic-item textarea{resize:vertical;min-height:60px}
+.dynamic-item .btn-remove{
+  padding:6px 10px;background:transparent;
+  border:1px solid var(--border);border-radius:8px;
+  color:var(--text-muted);cursor:pointer;font-size:14px;
+  flex-shrink:0;transition:all .2s;
+}
+.dynamic-item .btn-remove:hover{border-color:var(--danger);color:var(--danger)}
+.dynamic-item-fields{flex:1;display:flex;flex-direction:column;gap:6px}
+.btn-add{
+  padding:8px 14px;background:transparent;
+  border:1px dashed var(--border);border-radius:var(--radius);
+  color:var(--text-muted);cursor:pointer;font-size:13px;
+  transition:all .2s;margin-top:4px;
+}
+.btn-add:hover{border-color:var(--accent);color:var(--accent)}
+
+/* Gallery item */
+.gallery-item{
+  display:flex;align-items:flex-start;gap:12px;
+  padding:12px;background:var(--bg);
+  border:1px solid var(--border);border-radius:var(--radius);
+  flex-wrap:wrap;
+}
+.gallery-item .gallery-preview{
+  width:100px;height:66px;border-radius:8px;
+  object-fit:cover;border:1px solid var(--border);
+  background:var(--surface);flex-shrink:0;
+}
+.gallery-item .gallery-fields{
+  flex:1;min-width:180px;display:flex;flex-direction:column;gap:6px;
+}
+.gallery-item input[type="text"]{
+  padding:8px 12px;background:var(--surface);
+  border:1px solid var(--border);border-radius:8px;
+  color:var(--text);font-size:13px;
+}
+.gallery-item input[type="text"]:focus{outline:none;border-color:var(--accent)}
+.gallery-item input[type="file"]{font-size:12px;color:var(--text-muted)}
+.gallery-item input[type="file"]::file-selector-button{
+  padding:4px 8px;border-radius:6px;border:1px solid var(--border);
+  background:var(--surface-hover);color:var(--text);
+  font-size:12px;cursor:pointer;margin-right:6px;
+}
+.gallery-actions{display:flex;flex-direction:column;gap:4px;flex-shrink:0;}
+.gallery-move-btn{padding:4px 6px!important;font-size:12px!important;line-height:1;color:var(--text)!important;}
+.gallery-remove-btn{padding:4px 6px!important;font-size:14px!important;color:var(--danger)!important;margin-top:4px;}
+.gallery-move-btn:hover,.gallery-remove-btn:hover{background:var(--surface-hover)!important;}
+
+/* Editor footer */
+.editor-footer{
+  display:flex;gap:12px;justify-content:flex-end;
+  padding-top:20px;border-top:1px solid var(--border);
+  margin-top:8px;
+}
+
+/* Responsive */
+@media(max-width:768px){
+  .topbar{padding:16px 20px;flex-wrap:wrap;gap:12px}
+  .topbar h1{font-size:17px}
+  .list-container{padding:0 16px 16px}
+  .project-table th,.project-table td{padding:10px 12px;font-size:13px}
+  .editor-container{padding:20px 16px}
+  .form-section{padding:16px}
+  .dynamic-item{flex-wrap:wrap}
+  .editor-footer{flex-direction:column}
+  .editor-footer .btn{width:100%;justify-content:center}
+  .actions-cell{flex-wrap:wrap}
+  .hide-mobile{display:none}
+}
+@media(max-width:480px){
+  .login-card{padding:32px 24px}
+  .project-table .col-order,.project-table .col-category{display:none}
+}
+
+/* ─── Color Picker ─── */
+.color-picker-container{display:flex;flex-direction:column;gap:12px}
+.color-presets-row{display:flex;flex-wrap:wrap;gap:8px}
+.color-preset-btn{
+  width:40px;height:40px;border-radius:10px;
+  border:2px solid var(--border);cursor:pointer;
+  transition:all .2s;flex-shrink:0;
+}
+.color-preset-btn:hover{border-color:var(--accent);transform:scale(1.1)}
+.color-preset-btn.active{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-glow)}
+.color-inputs-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.color-inputs-row label{font-size:12px;color:var(--text-muted);display:flex;align-items:center;gap:6px}
+.color-inputs-row input[type="color"]{
+  width:36px;height:36px;border:1px solid var(--border);
+  border-radius:8px;cursor:pointer;padding:2px;background:var(--bg);
+}
+.direction-row{display:flex;gap:6px;flex-wrap:wrap}
+.direction-btn{
+  padding:6px 12px;font-size:14px;
+  background:var(--bg);border:1px solid var(--border);
+  border-radius:8px;color:var(--text-muted);cursor:pointer;
+  transition:all .2s;font-family:monospace;
+}
+.direction-btn:hover{border-color:var(--text-muted);color:var(--text)}
+.direction-btn.active{border-color:var(--accent);color:var(--accent);background:rgba(77,148,255,.08)}
+.gradient-preview{
+  width:200px;height:80px;border-radius:12px;
+  border:1px solid var(--border);transition:background .3s ease;
+}
+.manual-toggle{
+  font-size:12px;color:var(--text-muted);cursor:pointer;
+  background:none;border:none;padding:4px 0;
+  transition:color .2s;
+}
+.manual-toggle:hover{color:var(--text)}
+.manual-input{
+  display:none;margin-top:4px;
+}
+.manual-input.visible{display:block}
+.manual-input input{
+  width:100%;padding:8px 12px;
+  background:var(--bg);border:1px solid var(--border);
+  border-radius:var(--radius);color:var(--text);
+  font-size:13px;font-family:monospace;
+}
+.manual-input input:focus{outline:none;border-color:var(--accent)}
+
+/* ─── Block Builder ─── */
+.block-builder{display:flex;flex-direction:column;gap:8px}
+.block-list{display:flex;flex-direction:column;gap:8px}
+.block-item{
+  display:flex;align-items:flex-start;gap:8px;
+  padding:12px;background:var(--bg);
+  border:1px solid var(--border);border-radius:var(--radius);
+  position:relative;
+}
+.block-item .block-content{flex:1;display:flex;flex-direction:column;gap:6px}
+.block-item textarea{
+  width:100%;min-height:80px;padding:10px 12px;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:8px;color:var(--text);font-size:13px;
+  font-family:inherit;resize:vertical;line-height:1.5;
+}
+.block-item textarea:focus{outline:none;border-color:var(--accent)}
+.block-item .block-image-area{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.block-item .block-image-preview{
+  width:120px;height:80px;border-radius:8px;
+  object-fit:cover;border:1px solid var(--border);background:var(--surface);
+}
+.block-item .block-image-preview-placeholder{
+  width:120px;height:80px;border-radius:8px;
+  border:1px dashed var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px;color:var(--text-muted);
+}
+.block-item input[type="text"]{
+  padding:8px 12px;background:var(--surface);
+  border:1px solid var(--border);border-radius:8px;
+  color:var(--text);font-size:13px;flex:1;min-width:120px;
+}
+.block-item input[type="text"]:focus{outline:none;border-color:var(--accent)}
+.block-item input[type="file"]{font-size:12px;color:var(--text-muted)}
+.block-item input[type="file"]::file-selector-button{
+  padding:4px 8px;border-radius:6px;border:1px solid var(--border);
+  background:var(--surface-hover);color:var(--text);
+  font-size:12px;cursor:pointer;margin-right:6px;
+}
+.block-controls{display:flex;flex-direction:column;gap:4px;flex-shrink:0}
+.block-controls button{
+  padding:4px 8px;font-size:12px;
+  background:transparent;border:1px solid var(--border);
+  border-radius:6px;color:var(--text-muted);cursor:pointer;
+  transition:all .2s;
+}
+.block-controls button:hover{border-color:var(--text-muted);color:var(--text)}
+.block-controls .btn-block-remove:hover{border-color:var(--danger);color:var(--danger)}
+.block-add-row{display:flex;gap:8px;margin-top:4px}
+.block-add-row .btn-add{margin-top:0}
+.block-type-badge{
+  font-size:10px;font-weight:600;text-transform:uppercase;
+  letter-spacing:.5px;color:var(--text-muted);
+  padding:2px 8px;background:var(--surface);
+  border-radius:4px;display:inline-block;margin-bottom:4px;
+}
+
+
+</style>
+</head>
+<body>
+
+<div id="toast-container"></div>
+
+<!-- LOGIN SCREEN -->
+<div id="login-screen">
+  <div class="login-card">
+    <h1>Denis Fashion Studio</h1>
+    <p>Панель администратора</p>
+    <div class="login-error" id="login-error">Неверный пароль</div>
+    <input type="password" id="login-password" placeholder="Пароль" autocomplete="current-password">
+    <button id="login-btn" onclick="handleLogin()">Войти</button>
+  </div>
+</div>
+
+<!-- LIST SCREEN -->
+<div id="list-screen">
+  <div class="topbar">
+    <h1>Проекты</h1>
+    <div class="topbar-actions">
+      <button class="btn btn-primary" onclick="openEditor(null)">➕ Новый проект</button>
+      <a href="#" onclick="handleLogout();return false" style="font-size:14px;color:var(--text-muted)">Выйти</a>
+    </div>
+  </div>
+  <div class="list-container">
+    <div id="project-list-content"></div>
+  </div>
+</div>
+
+<!-- EDITOR SCREEN -->
+<div id="editor-screen">
+  <div class="topbar">
+    <h1 id="editor-title">Новый проект</h1>
+    <div class="topbar-actions">
+      <a href="#" onclick="closeEditor();return false" style="font-size:14px;color:var(--text-muted)">← К списку</a>
+    </div>
+  </div>
+  <div class="editor-container">
+    <form id="project-form" onsubmit="return false">
+
+      <!-- Основное -->
+      <div class="form-section">
+        <h3>Основное</h3>
+        <div class="form-group">
+          <label for="f-title">Название</label>
+          <input type="text" id="f-title" placeholder="Название проекта">
+        </div>
+        <div class="form-group">
+          <label for="f-subtitle">Подзаголовок</label>
+          <input type="text" id="f-subtitle" placeholder="Краткое описание">
+        </div>
+        <div class="form-group">
+          <label for="f-category">Категория</label>
+          <input type="text" id="f-category" placeholder="Например: Branding">
+        </div>
+        <div class="form-group">
+          <label for="f-niche">Ниша</label>
+          <input type="text" id="f-niche" placeholder="Например: Fashion">
+        </div>
+        <div class="form-group">
+          <label>Hero-градиент</label>
+          <div class="color-picker-container">
+            <div class="color-presets-row" id="color-presets"></div>
+            <div class="color-inputs-row">
+              <label>Цвет 1 <input type="color" id="cp-color1" value="#667eea"></label>
+              <label>Цвет 2 <input type="color" id="cp-color2" value="#764ba2"></label>
+            </div>
+            <div class="direction-row" id="cp-directions">
+              <button type="button" class="direction-btn active" data-dir="135deg" title="Диагональ ↘">↘</button>
+              <button type="button" class="direction-btn" data-dir="90deg" title="Горизонтально →">→</button>
+              <button type="button" class="direction-btn" data-dir="180deg" title="Вертикально ↓">↓</button>
+              <button type="button" class="direction-btn" data-dir="45deg" title="Обратная диагональ ↗">↗</button>
+            </div>
+            <div class="gradient-preview" id="cp-preview"></div>
+            <input type="hidden" id="f-heroGradient" value="linear-gradient(135deg, #667eea 0%, #764ba2 100%)">
+            <button type="button" class="manual-toggle" onclick="toggleManualGradient()">⚙ Ручной ввод</button>
+            <div class="manual-input" id="cp-manual">
+              <input type="text" id="cp-manual-input" placeholder="linear-gradient(135deg, #667eea 0%, #764ba2 100%)" onchange="applyManualGradient()">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Мета-информация -->
+      <div class="form-section">
+        <h3>Мета-информация</h3>
+        <div class="form-group">
+          <label for="f-deadline">Срок</label>
+          <input type="text" id="f-deadline" placeholder="Например: 2 недели">
+        </div>
+        <div class="form-group">
+          <label for="f-analysis">Анализ</label>
+          <input type="text" id="f-analysis" placeholder="Например: 5 конкурентов">
+        </div>
+        <div class="form-group">
+          <label for="f-stack">Стек</label>
+          <input type="text" id="f-stack" placeholder="Например: Figma, Photoshop">
+        </div>
+      </div>
+
+      <!-- Изображения -->
+      <div class="form-section">
+        <h3>Изображения</h3>
+        <div class="form-group">
+          <label>Hero-изображение</label>
+          <div class="file-upload-row">
+            <input type="file" id="f-heroImage-file" accept="image/*" onchange="previewFile(this,'heroImage-preview')">
+            <div id="heroImage-preview" class="file-preview-placeholder">нет</div>
+            <button type="button" class="btn btn-sm btn-secondary" onclick="uploadFile('f-heroImage-file','heroImage-url')">Загрузить</button>
+          </div>
+          <div class="upload-url" id="heroImage-url"></div>
+          <input type="hidden" id="f-heroImage">
+        </div>
+        <div class="form-group">
+          <label>Миниатюра</label>
+          <div class="file-upload-row">
+            <input type="file" id="f-thumbnail-file" accept="image/*" onchange="previewFile(this,'thumbnail-preview')">
+            <div id="thumbnail-preview" class="file-preview-placeholder">нет</div>
+            <button type="button" class="btn btn-sm btn-secondary" onclick="uploadFile('f-thumbnail-file','thumbnail-url')">Загрузить</button>
+          </div>
+          <div class="upload-url" id="thumbnail-url"></div>
+          <input type="hidden" id="f-thumbnail">
+        </div>
+      </div>
+
+      <!-- О проекте -->
+      <div class="form-section">
+        <h3>О проекте</h3>
+        <div class="form-group">
+          <label>Описание (блоки текста и изображений)</label>
+          <div class="block-builder" id="about-blocks">
+            <div class="block-list" id="about-blocks-list"></div>
+            <div class="block-add-row">
+              <button type="button" class="btn-add" onclick="addBlock('about-blocks','text')">+ Текст</button>
+              <button type="button" class="btn-add" onclick="triggerBlockImageUpload('about-blocks')">+ Изображение</button>
+            </div>
+            <input type="file" id="about-blocks-file" multiple accept="image/*" style="display:none" onchange="handleBlockFiles('about-blocks', event)">
+          </div>
+          <input type="hidden" id="f-about" value="">
+        </div>
+      </div>
+
+      <!-- Конкуренты -->
+      <div class="form-section">
+        <h3>Конкуренты</h3>
+        <div class="form-group">
+          <label>Текст анализа (блоки текста и изображений)</label>
+          <div class="block-builder" id="comp-text-blocks">
+            <div class="block-list" id="comp-text-blocks-list"></div>
+            <div class="block-add-row">
+              <button type="button" class="btn-add" onclick="addBlock('comp-text-blocks','text')">+ Текст</button>
+              <button type="button" class="btn-add" onclick="triggerBlockImageUpload('comp-text-blocks')">+ Изображение</button>
+            </div>
+            <input type="file" id="comp-text-blocks-file" multiple accept="image/*" style="display:none" onchange="handleBlockFiles('comp-text-blocks', event)">
+          </div>
+          <input type="hidden" id="f-comp-text" value="">
+        </div>
+        <div class="form-group">
+          <label>Выводы</label>
+          <div class="dynamic-list" id="comp-bullets-list"></div>
+          <button type="button" class="btn-add" onclick="addBullet()">+ Добавить вывод</button>
+        </div>
+      </div>
+
+      <!-- Этапы -->
+      <div class="form-section">
+        <h3>Этапы</h3>
+        <div class="dynamic-list" id="steps-list"></div>
+        <button type="button" class="btn-add" onclick="addStep()">+ Добавить этап</button>
+      </div>
+
+      <!-- Результат -->
+      <div class="form-section">
+        <h3>Результат</h3>
+        <div class="form-group">
+          <label>Описание результата (блоки текста и изображений)</label>
+          <div class="block-builder" id="result-blocks">
+            <div class="block-list" id="result-blocks-list"></div>
+            <div class="block-add-row">
+              <button type="button" class="btn-add" onclick="addBlock('result-blocks','text')">+ Текст</button>
+              <button type="button" class="btn-add" onclick="triggerBlockImageUpload('result-blocks')">+ Изображение</button>
+            </div>
+            <input type="file" id="result-blocks-file" multiple accept="image/*" style="display:none" onchange="handleBlockFiles('result-blocks', event)">
+          </div>
+          <input type="hidden" id="f-result" value="">
+        </div>
+      </div>
+
+      <!-- Галерея -->
+      <div class="form-section">
+        <h3>Галерея</h3>
+        <div class="dynamic-list" id="gallery-list"></div>
+        <button type="button" class="btn-add" onclick="triggerGalleryUpload()">+ Добавить изображение</button>
+        <input type="file" id="gallery-file-input" multiple accept="image/*" style="display:none">
+      </div>
+
+      <!-- Footer buttons -->
+      <div class="editor-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeEditor()">Отмена</button>
+        <button type="button" class="btn btn-primary" onclick="saveProject()">Сохранить</button>
+      </div>
+
+    </form>
+  </div>
+</div>
+
+<script>
+const API_BASE = 'http://localhost:5050';
+const TOKEN_KEY = 'dfs_admin_token';
+
+let projects = [];
+let editingId = null;
+let galleryCounter = 0;
+let bulletCounter = 0;
+let stepCounter = 0;
+
+// ─── Toast ───
+function showToast(message, type = 'info') {
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = 'toast ' + type;
+  toast.textContent = message;
+  container.appendChild(toast);
+  setTimeout(() => { toast.style.opacity = '0'; toast.style.transition = 'opacity .3s'; setTimeout(() => toast.remove(), 300); }, 3500);
+}
+
+// ─── API helper ───
+async function api(method, path, body, isFormData) {
+  const token = localStorage.getItem(TOKEN_KEY);
+  const headers = {};
+  if (token) headers['Authorization'] = 'Bearer ' + token;
+  if (!isFormData) headers['Content-Type'] = 'application/json';
+
+  const opts = { method, headers };
+  if (body) opts.body = isFormData ? body : JSON.stringify(body);
+
+  try {
+    const res = await fetch(API_BASE + path, opts);
+    if (res.status === 401) {
+      localStorage.removeItem(TOKEN_KEY);
+      showScreen('login');
+      showToast('Сессия истекла, войдите снова', 'error');
+      return null;
+    }
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error || err.message || ('HTTP ' + res.status));
+    }
+    if (res.status === 204) return null;
+    return await res.json();
+  } catch (e) {
+    if (e.message.includes('Failed to fetch') || e.message.includes('NetworkError')) {
+      showToast('Ошибка соединения с сервером', 'error');
+    } else {
+      showToast(e.message, 'error');
+    }
+    throw e;
+  }
+}
+
+// ─── Screen management ───
+function showScreen(name) {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('list-screen').style.display = 'none';
+  document.getElementById('editor-screen').style.display = 'none';
+  if (name === 'login') document.getElementById('login-screen').style.display = 'flex';
+  if (name === 'list') document.getElementById('list-screen').style.display = 'block';
+  if (name === 'editor') document.getElementById('editor-screen').style.display = 'block';
+}
+
+// ─── Login ───
+async function handleLogin() {
+  const pw = document.getElementById('login-password').value.trim();
+  const errEl = document.getElementById('login-error');
+  errEl.style.display = 'none';
+  if (!pw) { errEl.textContent = 'Введите пароль'; errEl.style.display = 'block'; return; }
+
+  try {
+    const data = await api('POST', '/api/login', { password: pw });
+    if (data && data.token) {
+      localStorage.setItem(TOKEN_KEY, data.token);
+      document.getElementById('login-password').value = '';
+      await loadProjects();
+      showScreen('list');
+    } else {
+      errEl.textContent = 'Неверный пароль';
+      errEl.style.display = 'block';
+    }
+  } catch {
+    errEl.textContent = 'Ошибка соединения с сервером';
+    errEl.style.display = 'block';
+  }
+}
+
+document.getElementById('login-password').addEventListener('keydown', e => {
+  if (e.key === 'Enter') handleLogin();
+});
+
+function handleLogout() {
+  localStorage.removeItem(TOKEN_KEY);
+  showScreen('login');
+}
+
+// ─── Project list ───
+async function loadProjects() {
+  try {
+    projects = await api('GET', '/api/projects');
+    if (!Array.isArray(projects)) projects = [];
+    renderProjectList();
+  } catch {
+    projects = [];
+    renderProjectList();
+  }
+}
+
+function renderProjectList() {
+  const container = document.getElementById('project-list-content');
+  if (!projects.length) {
+    container.innerHTML = '<div class="empty-state"><p>Нет проектов</p><button class="btn btn-primary" onclick="openEditor(null)">➕ Создать первый проект</button></div>';
+    return;
+  }
+
+  let html = '<table class="project-table"><thead><tr>';
+  html += '<th class="col-order">#</th>';
+  html += '<th>Название</th>';
+  html += '<th class="col-category">Категория</th>';
+  html += '<th>Статус</th>';
+  html += '<th>Действия</th>';
+  html += '</tr></thead><tbody>';
+
+  projects.forEach((p, i) => {
+    const visible = p.visible !== false && p.visible !== 0;
+    const badgeClass = visible ? 'badge-visible' : 'badge-hidden';
+    const badgeText = visible ? 'Видимый' : 'Скрыт';
+    const toggleIcon = visible ? '🙈' : '👁';
+    const title = escapeHtml(p.title || 'Без названия');
+    const category = escapeHtml(p.category || '—');
+
+    html += '<tr>';
+    html += '<td class="col-order" style="color:var(--text-muted)">' + (i + 1) + '</td>';
+    html += '<td style="font-weight:500">' + title + '</td>';
+    html += '<td class="col-category" style="color:var(--text-muted)">' + category + '</td>';
+    html += '<td><span class="badge ' + badgeClass + '">' + badgeText + '</span></td>';
+    html += '<td><div class="actions-cell">';
+    html += '<button class="btn-icon" title="Переключить видимость" onclick="toggleProject(\'' + escapeAttr(p.id) + '\')">' + toggleIcon + '</button>';
+    html += '<button class="btn-icon" title="Редактировать" onclick="openEditor(\'' + escapeAttr(p.id) + '\')">✏️</button>';
+    html += '<button class="btn-icon" title="Удалить" onclick="deleteProject(\'' + escapeAttr(p.id) + '\')" style="color:var(--danger)">🗑</button>';
+    html += '</div></td>';
+    html += '</tr>';
+  });
+
+  html += '</tbody></table>';
+  container.innerHTML = html;
+}
+
+async function toggleProject(id) {
+  try {
+    await api('PATCH', '/api/projects/' + id + '/toggle');
+    await loadProjects();
+    showToast('Статус обновлён', 'success');
+  } catch { /* error already shown */ }
+}
+
+async function deleteProject(id) {
+  if (!confirm('Удалить этот проект? Это действие необратимо.')) return;
+  try {
+    await api('DELETE', '/api/projects/' + id);
+    await loadProjects();
+    showToast('Проект удалён', 'success');
+  } catch { /* error already shown */ }
+}
+
+// ─── Editor ───
+function openEditor(id) {
+  editingId = id;
+  galleryCounter = 0;
+  bulletCounter = 0;
+  stepCounter = 0;
+  blockCounters = {};
+
+  // Clear dynamic lists
+  document.getElementById('comp-bullets-list').innerHTML = '';
+  document.getElementById('steps-list').innerHTML = '';
+  document.getElementById('gallery-list').innerHTML = '';
+
+  // Clear block builders
+  var blockLists = ['about-blocks-list', 'comp-text-blocks-list', 'result-blocks-list'];
+  blockLists.forEach(function(listId) {
+    var el = document.getElementById(listId);
+    if (el) el.innerHTML = '';
+  });
+
+  // Clear form fields
+  document.getElementById('f-title').value = '';
+  document.getElementById('f-subtitle').value = '';
+  document.getElementById('f-category').value = '';
+  document.getElementById('f-niche').value = '';
+  document.getElementById('f-heroGradient').value = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+  document.getElementById('f-deadline').value = '';
+  document.getElementById('f-analysis').value = '';
+  document.getElementById('f-stack').value = '';
+  document.getElementById('f-heroImage').value = '';
+  document.getElementById('f-thumbnail').value = '';
+  document.getElementById('f-about').value = '';
+  document.getElementById('f-comp-text').value = '';
+  document.getElementById('f-result').value = '';
+  document.getElementById('heroImage-url').textContent = '';
+  document.getElementById('thumbnail-url').textContent = '';
+  resetPreview('heroImage-preview');
+  resetPreview('thumbnail-preview');
+
+  // Reset color picker to defaults
+  document.getElementById('cp-color1').value = '#667eea';
+  document.getElementById('cp-color2').value = '#764ba2';
+  currentGradientDir = '135deg';
+  document.querySelectorAll('#cp-directions .direction-btn').forEach(function(b) {
+    b.classList.toggle('active', b.getAttribute('data-dir') === '135deg');
+  });
+  document.getElementById('cp-manual').classList.remove('visible');
+
+  if (id !== null) {
+    const p = projects.find(x => x.id === id);
+    if (!p) { showToast('Проект не найден', 'error'); return; }
+    document.getElementById('editor-title').textContent = 'Редактирование: ' + (p.title || '');
+    fillForm(p);
+  } else {
+    document.getElementById('editor-title').textContent = 'Новый проект';
+  }
+
+  updateGradientPreview();
+  showScreen('editor');
+  window.scrollTo(0, 0);
+}
+
+function fillForm(p) {
+  document.getElementById('f-title').value = p.title || '';
+  document.getElementById('f-subtitle').value = p.subtitle || '';
+  document.getElementById('f-category').value = p.category || '';
+  document.getElementById('f-niche').value = p.niche || '';
+  document.getElementById('f-heroGradient').value = p.heroGradient || 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+
+  // Parse gradient for color picker
+  var parsed = parseGradientColors(p.heroGradient || '');
+  if (parsed) {
+    document.getElementById('cp-color1').value = parsed.c1;
+    document.getElementById('cp-color2').value = parsed.c2;
+    currentGradientDir = parsed.dir;
+    document.querySelectorAll('#cp-directions .direction-btn').forEach(function(b) {
+      b.classList.toggle('active', b.getAttribute('data-dir') === parsed.dir);
+    });
+  } else {
+    // Fallback: put raw value in manual input
+    document.getElementById('cp-manual').classList.add('visible');
+    document.getElementById('cp-manual-input').value = p.heroGradient || '';
+  }
+
+  const meta = p.meta || {};
+  document.getElementById('f-deadline').value = meta.deadline || '';
+  document.getElementById('f-analysis').value = meta.analysis || '';
+  document.getElementById('f-stack').value = meta.stack || '';
+
+  document.getElementById('f-heroImage').value = p.heroImage || '';
+  document.getElementById('f-thumbnail').value = p.thumbnail || '';
+  if (p.heroImage) {
+    document.getElementById('heroImage-url').textContent = p.heroImage;
+    setPreviewFromUrl('heroImage-preview', p.heroImage);
+  }
+  if (p.thumbnail) {
+    document.getElementById('thumbnail-url').textContent = p.thumbnail;
+    setPreviewFromUrl('thumbnail-preview', p.thumbnail);
+  }
+
+  // Fill block builders
+  fillBlocks('about-blocks', p.about || '');
+
+  const comp = p.competitors || {};
+  fillBlocks('comp-text-blocks', comp.text || '');
+  const bullets = comp.bullets || [];
+  bullets.forEach(b => addBullet(typeof b === 'string' ? b : (b.text || b)));
+
+  const steps = p.steps || [];
+  steps.forEach(s => addStep(s.title || s.name || '', s.description || s.desc || ''));
+
+  fillBlocks('result-blocks', p.result || '');
+
+  const gallery = p.gallery || [];
+  gallery.forEach(g => addGalleryItem(g.url || g.src || '', g.label || g.alt || ''));
+
+  updateGradientPreview();
+}
+
+function closeEditor() {
+  showScreen('list');
+}
+
+// ─── Collect form data ───
+function collectFormData() {
+  const data = {
+    title: document.getElementById('f-title').value.trim(),
+    subtitle: document.getElementById('f-subtitle').value.trim(),
+    category: document.getElementById('f-category').value.trim(),
+    niche: document.getElementById('f-niche').value.trim(),
+    heroGradient: document.getElementById('f-heroGradient').value.trim(),
+    meta: {
+      deadline: document.getElementById('f-deadline').value.trim(),
+      analysis: document.getElementById('f-analysis').value.trim(),
+      stack: document.getElementById('f-stack').value.trim()
+    },
+    heroImage: document.getElementById('f-heroImage').value.trim(),
+    thumbnail: document.getElementById('f-thumbnail').value.trim(),
+    about: collectBlocks('about-blocks'),
+    competitors: {
+      text: collectBlocks('comp-text-blocks'),
+      bullets: collectBullets()
+    },
+    steps: collectSteps(),
+    result: collectBlocks('result-blocks'),
+    gallery: collectGallery()
+  };
+  return data;
+}
+
+function collectBullets() {
+  const items = document.querySelectorAll('#comp-bullets-list .dynamic-item');
+  const result = [];
+  items.forEach(item => {
+    const textarea = item.querySelector('textarea');
+    if (textarea && textarea.value.trim()) result.push(textarea.value.trim());
+  });
+  return result;
+}
+
+function collectSteps() {
+  const items = document.querySelectorAll('#steps-list .dynamic-item');
+  const result = [];
+  items.forEach(item => {
+    const titleInput = item.querySelector('.step-title');
+    const descInput = item.querySelector('.step-desc');
+    const title = titleInput ? titleInput.value.trim() : '';
+    const desc = descInput ? descInput.value.trim() : '';
+    if (title || desc) result.push({ title, description: desc });
+  });
+  return result;
+}
+
+function collectGallery() {
+  const items = document.querySelectorAll('#gallery-list .gallery-item');
+  const result = [];
+  items.forEach(item => {
+    const urlInput = item.querySelector('.gallery-url');
+    const labelInput = item.querySelector('.gallery-label');
+    const url = urlInput ? urlInput.value.trim() : '';
+    const label = labelInput ? labelInput.value.trim() : '';
+    if (url) result.push({ url, label });
+  });
+  return result;
+}
+
+// ─── Save ───
+async function saveProject() {
+  const data = collectFormData();
+  if (!data.title) { showToast('Введите название проекта', 'error'); return; }
+
+  try {
+    if (editingId !== null) {
+      await api('PUT', '/api/projects/' + editingId, data);
+      showToast('Проект обновлён', 'success');
+    } else {
+      await api('POST', '/api/projects', data);
+      showToast('Проект создан', 'success');
+    }
+    await loadProjects();
+    showScreen('list');
+  } catch { /* error already shown */ }
+}
+
+// ─── Dynamic lists: bullets ───
+function addBullet(value) {
+  const list = document.getElementById('comp-bullets-list');
+  const id = 'bullet-' + (bulletCounter++);
+  const div = document.createElement('div');
+  div.className = 'dynamic-item';
+  div.id = id;
+  div.innerHTML = '<textarea rows="3" placeholder="Вывод..." style="flex:1;padding:8px 12px;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;font-family:inherit;resize:vertical;min-height:44px">' + escapeHtml(value || '') + '</textarea>' +
+    '<button type="button" class="btn-remove" onclick="removeItem(\'' + id + '\')">✕</button>';
+  list.appendChild(div);
+}
+
+// ─── Dynamic lists: steps ───
+function addStep(title, desc) {
+  const list = document.getElementById('steps-list');
+  const id = 'step-' + (stepCounter++);
+  const div = document.createElement('div');
+  div.className = 'dynamic-item';
+  div.id = id;
+  div.innerHTML = '<div class="dynamic-item-fields">' +
+    '<input type="text" class="step-title" placeholder="Название этапа" value="' + escapeAttr(title || '') + '">' +
+    '<textarea class="step-desc" rows="2" placeholder="Описание этапа...">' + escapeHtml(desc || '') + '</textarea>' +
+    '</div>' +
+    '<button type="button" class="btn-remove" onclick="removeItem(\'' + id + '\')">✕</button>';
+  list.appendChild(div);
+}
+
+// ─── Dynamic lists: gallery ───
+function addGalleryItem(url, label) {
+  const list = document.getElementById('gallery-list');
+  const id = 'gallery-' + (galleryCounter++);
+  const div = document.createElement('div');
+  div.className = 'gallery-item';
+  div.id = id;
+
+  const previewHtml = url
+    ? '<img class="gallery-preview" src="' + escapeAttr(url) + '" alt="preview" onerror="this.style.display=\'none\'">'
+    : '<div class="gallery-preview" style="display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--text-muted)">нет</div>';
+
+  div.innerHTML = previewHtml +
+    '<div class="gallery-fields">' +
+    '<input type="file" accept="image/*" onchange="previewGalleryFile(this,\'' + id + '\')">' +
+    '<input type="text" class="gallery-label" placeholder="Подпись к изображению" value="' + escapeAttr(label || '') + '">' +
+    '<input type="hidden" class="gallery-url" value="' + escapeAttr(url || '') + '">' +
+    '<div class="upload-url gallery-upload-url">' + (url ? escapeHtml(url) : '') + '</div>' +
+    '<button type="button" class="btn btn-sm btn-secondary" onclick="uploadGalleryFile(\'' + id + '\')">Загрузить</button>' +
+    '</div>' +
+    '<div class="gallery-actions">' +
+    '<button type="button" class="btn-icon gallery-move-btn" title="Вверх" onclick="moveGalleryItem(\'' + id + '\', -1)">▲</button>' +
+    '<button type="button" class="btn-icon gallery-move-btn" title="Вниз" onclick="moveGalleryItem(\'' + id + '\', 1)">▼</button>' +
+    '<button type="button" class="btn-icon gallery-remove-btn" title="Удалить" onclick="removeItem(\'' + id + '\')">✕</button>' +
+    '</div>';
+  list.appendChild(div);
+}
+
+function removeItem(id) {
+  const el = document.getElementById(id);
+  if (el) el.remove();
+}
+
+function moveGalleryItem(id, direction) {
+  var item = document.getElementById(id);
+  if (!item) return;
+  var parent = item.parentElement;
+  var items = Array.from(parent.querySelectorAll('.gallery-item'));
+  var index = items.indexOf(item);
+  var newIndex = index + direction;
+  if (newIndex < 0 || newIndex >= items.length) return;
+  if (direction > 0) {
+    parent.insertBefore(item, items[newIndex + 1] || null);
+  } else {
+    parent.insertBefore(item, items[newIndex]);
+  }
+}
+
+// ─── File handling ───
+function previewFile(input, previewId) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const el = document.getElementById(previewId);
+    el.className = 'file-preview';
+    el.innerHTML = '';
+    el.style.display = 'block';
+    const img = document.createElement('img');
+    img.src = e.target.result;
+    img.className = 'file-preview';
+    img.style.width = '80px';
+    img.style.height = '50px';
+    el.replaceWith(img);
+    img.id = previewId;
+  };
+  reader.readAsDataURL(file);
+}
+
+function resetPreview(previewId) {
+  const el = document.getElementById(previewId);
+  if (el) {
+    const div = document.createElement('div');
+    div.id = previewId;
+    div.className = 'file-preview-placeholder';
+    div.textContent = 'нет';
+    el.replaceWith(div);
+  }
+}
+
+function setPreviewFromUrl(previewId, url) {
+  const el = document.getElementById(previewId);
+  if (el) {
+    const img = document.createElement('img');
+    img.src = url;
+    img.className = 'file-preview';
+    img.id = previewId;
+    img.style.width = '80px';
+    img.style.height = '50px';
+    img.onerror = function() { this.style.display = 'none'; };
+    el.replaceWith(img);
+  }
+}
+
+async function uploadFile(fileInputId, urlDisplayId) {
+  const input = document.getElementById(fileInputId);
+  const file = input.files[0];
+  if (!file) { showToast('Выберите файл', 'error'); return; }
+
+  const formData = new FormData();
+  formData.append('file', file);
+
+  try {
+    const data = await api('POST', '/api/upload', formData, true);
+    if (data && data.url) {
+      document.getElementById(urlDisplayId).textContent = data.url;
+      // Set the hidden input
+      if (fileInputId === 'f-heroImage-file') document.getElementById('f-heroImage').value = data.url;
+      if (fileInputId === 'f-thumbnail-file') document.getElementById('f-thumbnail').value = data.url;
+      // Update preview
+      const previewId = fileInputId.replace('f-', '').replace('-file', '-preview');
+      setPreviewFromUrl(previewId, data.url);
+      showToast('Файл загружен', 'success');
+    }
+  } catch { /* error already shown */ }
+}
+
+function previewGalleryFile(input, galleryId) {
+  const file = input.files[0];
+  if (!file) return;
+  const item = document.getElementById(galleryId);
+  if (!item) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const preview = item.querySelector('.gallery-preview');
+    if (preview) {
+      if (preview.tagName === 'IMG') {
+        preview.src = e.target.result;
+        preview.style.display = 'block';
+      } else {
+        const img = document.createElement('img');
+        img.className = 'gallery-preview';
+        img.src = e.target.result;
+        img.onerror = function() { this.style.display = 'none'; };
+        preview.replaceWith(img);
+      }
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+async function uploadGalleryFile(galleryId) {
+  const item = document.getElementById(galleryId);
+  if (!item) return;
+  const fileInput = item.querySelector('input[type="file"]');
+  const file = fileInput.files[0];
+  if (!file) { showToast('Выберите файл', 'error'); return; }
+
+  const formData = new FormData();
+  formData.append('file', file);
+
+  try {
+    const data = await api('POST', '/api/upload', formData, true);
+    if (data && data.url) {
+      const urlInput = item.querySelector('.gallery-url');
+      if (urlInput) urlInput.value = data.url;
+      const urlDisplay = item.querySelector('.gallery-upload-url');
+      if (urlDisplay) urlDisplay.textContent = data.url;
+      // Update preview
+      const preview = item.querySelector('.gallery-preview');
+      if (preview) {
+        if (preview.tagName === 'IMG') {
+          preview.src = data.url;
+          preview.style.display = 'block';
+        } else {
+          const img = document.createElement('img');
+          img.className = 'gallery-preview';
+          img.src = data.url;
+          img.onerror = function() { this.style.display = 'none'; };
+          preview.replaceWith(img);
+        }
+      }
+      showToast('Файл загружен', 'success');
+    }
+  } catch { /* error already shown */ }
+}
+
+// ─── Color Picker ───
+const gradientPresets = [
+  { name: 'Purple Blue', css: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', c1: '#667eea', c2: '#764ba2', dir: '135deg' },
+  { name: 'Deep Navy', css: 'linear-gradient(135deg, #1a1a2e 0%, #16213e 40%, #0f3460 100%)', c1: '#1a1a2e', c2: '#0f3460', dir: '135deg' },
+  { name: 'Dark Violet', css: 'linear-gradient(135deg, #0d0d0f 0%, #1a1a2e 40%, #533483 100%)', c1: '#0d0d0f', c2: '#533483', dir: '135deg' },
+  { name: 'Forest Green', css: 'linear-gradient(135deg, #1b4332 0%, #2d6a4f 40%, #40916c 100%)', c1: '#1b4332', c2: '#40916c', dir: '135deg' },
+  { name: 'Electric Purple', css: 'linear-gradient(135deg, #2d00f7 0%, #6a00f4 40%, #8900f2 100%)', c1: '#2d00f7', c2: '#8900f2', dir: '135deg' },
+  { name: 'Midnight Blue', css: 'linear-gradient(135deg, #0a192f 0%, #112240 40%, #233554 100%)', c1: '#0a192f', c2: '#233554', dir: '135deg' },
+  { name: 'Dark Teal', css: 'linear-gradient(135deg, #1a1a2e 0%, #344e41 40%, #3a5a40 100%)', c1: '#1a1a2e', c2: '#3a5a40', dir: '135deg' },
+  { name: 'Sunset', css: 'linear-gradient(135deg, #3a1c71 0%, #d76d77 50%, #ffaf7b 100%)', c1: '#3a1c71', c2: '#ffaf7b', dir: '135deg' }
+];
+
+let currentGradientDir = '135deg';
+
+function initColorPicker() {
+  const presetsRow = document.getElementById('color-presets');
+  presetsRow.innerHTML = '';
+  gradientPresets.forEach(function(preset, i) {
+    const btn = document.createElement('div');
+    btn.className = 'color-preset-btn';
+    btn.style.background = preset.css;
+    btn.title = preset.name;
+    btn.setAttribute('data-index', i);
+    btn.addEventListener('click', function() {
+      document.getElementById('cp-color1').value = preset.c1;
+      document.getElementById('cp-color2').value = preset.c2;
+      currentGradientDir = preset.dir;
+      // Update direction buttons
+      document.querySelectorAll('#cp-directions .direction-btn').forEach(function(b) {
+        b.classList.toggle('active', b.getAttribute('data-dir') === preset.dir);
+      });
+      updateGradientPreview();
+      // Highlight active preset
+      document.querySelectorAll('.color-preset-btn').forEach(function(b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+    });
+    presetsRow.appendChild(btn);
+  });
+
+  // Color input listeners
+  document.getElementById('cp-color1').addEventListener('input', function() {
+    clearPresetHighlight();
+    updateGradientPreview();
+  });
+  document.getElementById('cp-color2').addEventListener('input', function() {
+    clearPresetHighlight();
+    updateGradientPreview();
+  });
+
+  // Direction buttons
+  document.querySelectorAll('#cp-directions .direction-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      currentGradientDir = btn.getAttribute('data-dir');
+      document.querySelectorAll('#cp-directions .direction-btn').forEach(function(b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      clearPresetHighlight();
+      updateGradientPreview();
+    });
+  });
+
+  updateGradientPreview();
+}
+
+function clearPresetHighlight() {
+  document.querySelectorAll('.color-preset-btn').forEach(function(b) { b.classList.remove('active'); });
+}
+
+function updateGradientPreview() {
+  var c1 = document.getElementById('cp-color1').value;
+  var c2 = document.getElementById('cp-color2').value;
+  var gradient = 'linear-gradient(' + currentGradientDir + ', ' + c1 + ' 0%, ' + c2 + ' 100%)';
+  document.getElementById('f-heroGradient').value = gradient;
+  document.getElementById('cp-preview').style.background = gradient;
+}
+
+function toggleManualGradient() {
+  var el = document.getElementById('cp-manual');
+  el.classList.toggle('visible');
+  if (el.classList.contains('visible')) {
+    document.getElementById('cp-manual-input').value = document.getElementById('f-heroGradient').value;
+  }
+}
+
+function applyManualGradient() {
+  var val = document.getElementById('cp-manual-input').value.trim();
+  if (val) {
+    document.getElementById('f-heroGradient').value = val;
+    document.getElementById('cp-preview').style.background = val;
+    // Try to parse colors from the manual input
+    var parsed = parseGradientColors(val);
+    if (parsed) {
+      document.getElementById('cp-color1').value = parsed.c1;
+      document.getElementById('cp-color2').value = parsed.c2;
+      if (parsed.dir) {
+        currentGradientDir = parsed.dir;
+        document.querySelectorAll('#cp-directions .direction-btn').forEach(function(b) {
+          b.classList.toggle('active', b.getAttribute('data-dir') === parsed.dir);
+        });
+      }
+    }
+  }
+}
+
+function parseGradientColors(css) {
+  // Try to extract hex colors and direction from a linear-gradient string
+  var hexMatch = css.match(/#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})/g);
+  if (!hexMatch || hexMatch.length < 2) return null;
+  var dirMatch = css.match(/(\d+)deg/);
+  return {
+    c1: hexMatch[0],
+    c2: hexMatch[hexMatch.length - 1],
+    dir: dirMatch ? dirMatch[1] + 'deg' : '135deg'
+  };
+}
+
+// ─── Block Builder ───
+let blockCounters = {};
+
+function getBlockCounter(containerId) {
+  if (!blockCounters[containerId]) blockCounters[containerId] = 0;
+  return blockCounters[containerId]++;
+}
+
+function addBlock(containerId, type, data) {
+  data = data || {};
+  var list = document.getElementById(containerId + '-list');
+  if (!list) return;
+  var idx = getBlockCounter(containerId);
+  var blockId = containerId + '-block-' + idx;
+
+  var div = document.createElement('div');
+  div.className = 'block-item';
+  div.id = blockId;
+  div.setAttribute('data-block-type', type);
+
+  var innerHtml = '';
+  innerHtml += '<div class="block-controls">';
+  innerHtml += '<button type="button" title="Вверх" onclick="moveBlock(\'' + containerId + '\',' + idx + ',-1)">↑</button>';
+  innerHtml += '<button type="button" title="Вниз" onclick="moveBlock(\'' + containerId + '\',' + idx + ',1)">↓</button>';
+  innerHtml += '<button type="button" class="btn-block-remove" title="Удалить" onclick="removeBlock(\'' + containerId + '\',' + idx + ')">✕</button>';
+  innerHtml += '</div>';
+  innerHtml += '<div class="block-content">';
+  innerHtml += '<span class="block-type-badge">' + (type === 'text' ? 'Текст' : 'Изображение') + '</span>';
+
+  if (type === 'text') {
+    innerHtml += '<textarea placeholder="Текст..." data-role="block-text">' + escapeHtml(data.content || '') + '</textarea>';
+  } else if (type === 'image') {
+    var previewHtml = data.url
+      ? '<img class="block-image-preview" src="' + escapeAttr(data.url) + '" alt="preview">'
+      : '<div class="block-image-preview-placeholder">нет</div>';
+    innerHtml += '<div class="block-image-area">';
+    innerHtml += previewHtml;
+    innerHtml += '<div style="display:flex;flex-direction:column;gap:6px;flex:1;min-width:140px">';
+    innerHtml += '<input type="file" accept="image/*" data-role="block-file" onchange="handleBlockFile(\'' + containerId + '\',' + idx + ',this)">';
+    innerHtml += '<input type="text" placeholder="Подпись к изображению" data-role="block-label" value="' + escapeAttr(data.label || '') + '">';
+    innerHtml += '<input type="hidden" data-role="block-url" value="' + escapeAttr(data.url || '') + '">';
+    innerHtml += '<button type="button" class="btn btn-sm btn-secondary" onclick="uploadBlockImage(\'' + containerId + '\',' + idx + ')">Загрузить</button>';
+    innerHtml += '</div>';
+    innerHtml += '</div>';
+  }
+
+  innerHtml += '</div>';
+  div.innerHTML = innerHtml;
+  div.setAttribute('data-block-idx', idx);
+  list.appendChild(div);
+}
+
+function removeBlock(containerId, idx) {
+  var list = document.getElementById(containerId + '-list');
+  if (!list) return;
+  var items = list.querySelectorAll('.block-item');
+  items.forEach(function(item) {
+    if (parseInt(item.getAttribute('data-block-idx')) === idx) {
+      item.remove();
+    }
+  });
+}
+
+function moveBlock(containerId, idx, direction) {
+  var list = document.getElementById(containerId + '-list');
+  if (!list) return;
+  var items = Array.from(list.querySelectorAll('.block-item'));
+  var currentIndex = -1;
+  for (var i = 0; i < items.length; i++) {
+    if (parseInt(items[i].getAttribute('data-block-idx')) === idx) {
+      currentIndex = i;
+      break;
+    }
+  }
+  if (currentIndex < 0) return;
+  var newIndex = currentIndex + direction;
+  if (newIndex < 0 || newIndex >= items.length) return;
+  // Swap DOM positions
+  if (direction === -1) {
+    list.insertBefore(items[currentIndex], items[newIndex]);
+  } else {
+    list.insertBefore(items[newIndex], items[currentIndex]);
+  }
+}
+
+function handleBlockFile(containerId, idx, input) {
+  var file = input.files[0];
+  if (!file) return;
+  var list = document.getElementById(containerId + '-list');
+  var items = list.querySelectorAll('.block-item');
+  var blockEl = null;
+  items.forEach(function(item) {
+    if (parseInt(item.getAttribute('data-block-idx')) === idx) blockEl = item;
+  });
+  if (!blockEl) return;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    var preview = blockEl.querySelector('.block-image-preview, .block-image-preview-placeholder');
+    if (preview) {
+      if (preview.tagName === 'IMG') {
+        preview.src = e.target.result;
+      } else {
+        var img = document.createElement('img');
+        img.className = 'block-image-preview';
+        img.src = e.target.result;
+        preview.replaceWith(img);
+      }
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+async function uploadBlockImage(containerId, idx) {
+  var list = document.getElementById(containerId + '-list');
+  var items = list.querySelectorAll('.block-item');
+  var blockEl = null;
+  items.forEach(function(item) {
+    if (parseInt(item.getAttribute('data-block-idx')) === idx) blockEl = item;
+  });
+  if (!blockEl) return;
+  var fileInput = blockEl.querySelector('[data-role="block-file"]');
+  var file = fileInput ? fileInput.files[0] : null;
+  if (!file) { showToast('Выберите файл', 'error'); return; }
+
+  var formData = new FormData();
+  formData.append('file', file);
+
+  try {
+    var data = await api('POST', '/api/upload', formData, true);
+    if (data && data.url) {
+      var urlInput = blockEl.querySelector('[data-role="block-url"]');
+      if (urlInput) urlInput.value = data.url;
+      // Update preview
+      var preview = blockEl.querySelector('.block-image-preview, .block-image-preview-placeholder');
+      if (preview) {
+        if (preview.tagName === 'IMG') {
+          preview.src = data.url;
+        } else {
+          var img = document.createElement('img');
+          img.className = 'block-image-preview';
+          img.src = data.url;
+          preview.replaceWith(img);
+        }
+      }
+      showToast('Изображение загружено', 'success');
+    }
+  } catch { /* error already shown */ }
+}
+
+// ─── Multi-file Block Image Upload ───
+function triggerBlockImageUpload(containerId) {
+  var input = document.getElementById(containerId + '-file');
+  if (input) input.click();
+}
+
+async function handleBlockFiles(containerId, event) {
+  var files = event.target.files;
+  if (!files || !files.length) return;
+  var list = document.getElementById(containerId + '-list');
+
+  for (var i = 0; i < files.length; i++) {
+    var file = files[i];
+    addBlock(containerId, 'image', { url: '', label: file.name || '' });
+    // Get idx from the newly created DOM element
+    var items = list.querySelectorAll('.block-item');
+    var lastItem = items[items.length - 1];
+    var idx = parseInt(lastItem.getAttribute('data-block-idx'));
+    setBlockPreview(containerId, idx, file);
+    try {
+      await uploadBlockFileDirect(containerId, idx, file);
+    } catch (e) { /* continue */ }
+  }
+  event.target.value = '';
+  showToast(files.length === 1 ? 'Изображение загружено' : 'Загружено изображений: ' + files.length, 'success');
+}
+
+function setBlockPreview(containerId, idx, file) {
+  var list = document.getElementById(containerId + '-list');
+  if (!list) return;
+  var items = list.querySelectorAll('.block-item');
+  var blockEl = null;
+  items.forEach(function(item) {
+    if (parseInt(item.getAttribute('data-block-idx')) === idx) blockEl = item;
+  });
+  if (!blockEl) return;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    var preview = blockEl.querySelector('.block-image-preview, .block-image-preview-placeholder');
+    if (preview) {
+      var img = document.createElement('img');
+      img.className = 'block-image-preview';
+      img.src = e.target.result;
+      preview.replaceWith(img);
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+async function uploadBlockFileDirect(containerId, idx, file) {
+  var list = document.getElementById(containerId + '-list');
+  if (!list) return;
+  var items = list.querySelectorAll('.block-item');
+  var blockEl = null;
+  items.forEach(function(item) {
+    if (parseInt(item.getAttribute('data-block-idx')) === idx) blockEl = item;
+  });
+  if (!blockEl) return;
+  var formData = new FormData();
+  formData.append('file', file);
+  var data = await api('POST', '/api/upload', formData, true);
+  if (data && data.url) {
+    var urlInput = blockEl.querySelector('[data-role="block-url"]');
+    if (urlInput) urlInput.value = data.url;
+    var preview = blockEl.querySelector('.block-image-preview');
+    if (preview) preview.src = data.url;
+  }
+}
+
+function collectBlocks(containerId) {
+  var list = document.getElementById(containerId + '-list');
+  if (!list) return [];
+  var items = list.querySelectorAll('.block-item');
+  var result = [];
+  items.forEach(function(item) {
+    var type = item.getAttribute('data-block-type');
+    if (type === 'text') {
+      var textarea = item.querySelector('[data-role="block-text"]');
+      var content = textarea ? textarea.value.trim() : '';
+      if (content) result.push({ type: 'text', content: content });
+    } else if (type === 'image') {
+      var urlInput = item.querySelector('[data-role="block-url"]');
+      var labelInput = item.querySelector('[data-role="block-label"]');
+      var url = urlInput ? urlInput.value.trim() : '';
+      var label = labelInput ? labelInput.value.trim() : '';
+      if (url) result.push({ type: 'image', url: url, label: label });
+    }
+  });
+  return result;
+}
+
+function fillBlocks(containerId, data) {
+  var list = document.getElementById(containerId + '-list');
+  if (!list) return;
+  list.innerHTML = '';
+  // Reset counter
+  blockCounters[containerId] = 0;
+
+  if (!data) return;
+
+  // Handle string (old format) — convert to single text block
+  if (typeof data === 'string') {
+    if (data.trim()) {
+      // Split by double newlines into separate text blocks
+      var paragraphs = data.split('\n\n').filter(function(p) { return p.trim(); });
+      paragraphs.forEach(function(p) {
+        addBlock(containerId, 'text', { content: p.trim() });
+      });
+    }
+    return;
+  }
+
+  // Handle array (new format)
+  if (Array.isArray(data)) {
+    data.forEach(function(block) {
+      if (block.type === 'text') {
+        addBlock(containerId, 'text', { content: block.content || '' });
+      } else if (block.type === 'image') {
+        addBlock(containerId, 'image', { url: block.url || '', label: block.label || '' });
+      }
+    });
+  }
+}
+
+// ─── Gallery Upload (unified) ───
+function triggerGalleryUpload() {
+  document.getElementById('gallery-file-input').click();
+}
+
+(function initGalleryUpload() {
+  var input = document.getElementById('gallery-file-input');
+  if (input) {
+    input.addEventListener('change', async function(event) {
+      var files = event.target.files;
+      if (!files || !files.length) return;
+
+      var uploadPromises = [];
+      for (var i = 0; i < files.length; i++) {
+        var file = files[i];
+        var itemEl = createGalleryItemFromFile(file);
+        if (itemEl) {
+          uploadPromises.push(uploadSingleGalleryFile(file, itemEl));
+        }
+      }
+
+      try {
+        await Promise.all(uploadPromises);
+        showToast(files.length === 1 ? 'Изображение загружено' : 'Все файлы загружены (' + files.length + ' шт.)', 'success');
+      } catch (e) {
+        showToast('Некоторые файлы не удалось загрузить', 'error');
+      }
+
+      event.target.value = '';
+    });
+  }
+})();
+
+function createGalleryItemFromFile(file) {
+  var list = document.getElementById('gallery-list');
+  var id = 'gallery-' + (galleryCounter++);
+  var div = document.createElement('div');
+  div.className = 'gallery-item';
+  div.id = id;
+
+  var previewHtml = '<div class="gallery-preview" style="display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--accent)">⏳</div>';
+
+  div.innerHTML = previewHtml +
+    '<div class="gallery-fields">' +
+    '<input type="text" class="gallery-label" placeholder="Подпись к изображению" value="' + escapeAttr(file.name || '') + '">' +
+    '<input type="hidden" class="gallery-url" value="">' +
+    '<div class="upload-url gallery-upload-url" style="color:var(--accent)">Загрузка...</div>' +
+    '</div>' +
+    '<div class="gallery-actions">' +
+    '<button type="button" class="btn-icon gallery-move-btn" title="Вверх" onclick="moveGalleryItem(\'' + id + '\', -1)">▲</button>' +
+    '<button type="button" class="btn-icon gallery-move-btn" title="Вниз" onclick="moveGalleryItem(\'' + id + '\', 1)">▼</button>' +
+    '<button type="button" class="btn-icon gallery-remove-btn" title="Удалить" onclick="removeItem(\'' + id + '\')">✕</button>' +
+    '</div>';
+
+  list.appendChild(div);
+
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    var preview = div.querySelector('.gallery-preview');
+    if (preview) {
+      var img = document.createElement('img');
+      img.className = 'gallery-preview';
+      img.src = e.target.result;
+      img.onerror = function() { this.style.display = 'none'; };
+      preview.replaceWith(img);
+    }
+  };
+  reader.readAsDataURL(file);
+
+  return div;
+}
+
+async function uploadSingleGalleryFile(file, itemElement) {
+  var formData = new FormData();
+  formData.append('file', file);
+
+  try {
+    var data = await api('POST', '/api/upload', formData, true);
+    if (data && data.url) {
+      var urlInput = itemElement.querySelector('.gallery-url');
+      if (urlInput) urlInput.value = data.url;
+      var urlDisplay = itemElement.querySelector('.gallery-upload-url');
+      if (urlDisplay) { urlDisplay.textContent = data.url; urlDisplay.style.color = ''; }
+      var preview = itemElement.querySelector('.gallery-preview');
+      if (preview && preview.tagName === 'IMG') {
+        preview.src = data.url;
+      }
+    }
+  } catch (e) {
+    var urlDisplay = itemElement.querySelector('.gallery-upload-url');
+    if (urlDisplay) { urlDisplay.textContent = 'Ошибка загрузки'; urlDisplay.style.color = 'var(--danger)'; }
+    throw e;
+  }
+}
+
+// ─── Utilities ───
+function escapeHtml(str) {
+  if (!str) return '';
+  return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function escapeAttr(str) {
+  if (!str) return '';
+  return str.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+// ─── Init ───
+(function init() {
+  initColorPicker();
+  const token = localStorage.getItem(TOKEN_KEY);
+  if (token) {
+    // Try to load projects to verify token is valid
+    loadProjects().then(() => showScreen('list')).catch(() => showScreen('login'));
+  } else {
+    showScreen('login');
+  }
+})();
+</script>
+</body>
+</html>
