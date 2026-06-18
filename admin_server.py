@@ -14,6 +14,9 @@ from pathlib import Path
 from flask import Flask, jsonify, request, send_from_directory
 from flask_cors import CORS
 
+sys.path.insert(0, r"C:\AI\scripts")
+from telegram_notifier import send_telegram_message, format_contact_notification
+
 # ── Configuration ──────────────────────────────────────────────
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -282,6 +285,42 @@ def not_found(e):
 def server_error(e):
     traceback.print_exc()
     return jsonify({"error": "Internal server error"}), 500
+
+
+# ── Contact form (public, no auth) ─────────────────────────────
+
+@app.route("/api/contact", methods=["POST"])
+def contact_form():
+    """Handle contact form submission and forward to Telegram."""
+    data = request.get_json(silent=True) or {}
+    name = data.get("name", "").strip()
+    contact = data.get("contact", "").strip()
+    message = data.get("message", "").strip()
+    consent = data.get("consent", False)
+    
+    # Validate
+    errors = []
+    if len(name) < 2:
+        errors.append("Имя должно содержать минимум 2 символа")
+    if len(contact) < 3:
+        errors.append("Укажите ваш Telegram, VK или телефон")
+    if len(message) < 10:
+        errors.append("Опишите проект подробнее (минимум 10 символов)")
+    if not consent:
+        errors.append("Необходимо согласие на обработку данных")
+    
+    if errors:
+        return jsonify({"ok": False, "errors": errors}), 400
+    
+    # Send to Telegram
+    text = format_contact_notification(name, contact, message)
+    sent = send_telegram_message(text)
+    
+    return jsonify({
+        "ok": True,
+        "telegram_sent": sent,
+        "message": "Заявка отправлена! Свяжусь с вами в ближайшее время."
+    })
 
 
 # ── Main ───────────────────────────────────────────────────────

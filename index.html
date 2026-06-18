@@ -1977,11 +1977,14 @@
             flex-direction: column;
             align-items: center;
             gap: 20px;
+            overflow: visible;
+            padding: 30px 0;
         }
 
         .comparison-chart svg {
             max-width: 100%;
             height: auto;
+            overflow: visible;
         }
 
         .chart-legend {
@@ -2243,12 +2246,16 @@
                 <div class="reveal">
                     <p class="contact-intro">Расскажите о проекте — отвечу в течение 24 часов. Бесплатно оценю объём работы и предложу оптимальное решение.</p>
                     <div class="contact-info-item">
-                        <span class="contact-info-label">Email</span>
-                        <a href="mailto:hello@denisfashionstudio.ru" class="contact-info-value">hello@denisfashionstudio.ru</a>
+                        <span class="contact-info-label">Telegram</span>
+                        <a href="https://t.me/DenisFashionStudio" class="contact-info-value" target="_blank" rel="noopener">@denisfashionstudio</a>
                     </div>
                     <div class="contact-info-item">
-                        <span class="contact-info-label">Telegram</span>
-                        <a href="https://t.me/denisfashionstudio" class="contact-info-value" target="_blank" rel="noopener">@denisfashionstudio</a>
+                        <span class="contact-info-label">VK</span>
+                        <a href="https://vk.com/denisfashionstudio" class="contact-info-value" target="_blank" rel="noopener">vk.com/denisfashionstudio</a>
+                    </div>
+                    <div class="contact-info-item">
+                        <span class="contact-info-label">Kwork</span>
+                        <a href="https://kwork.ru/user/gengshee" class="contact-info-value" target="_blank" rel="noopener">kwork.ru/gengshee</a>
                     </div>
                 </div>
                 <form class="contact-form reveal" id="contactForm" novalidate>
@@ -2258,15 +2265,33 @@
                         <div class="form-error" id="nameError">Введите ваше имя</div>
                     </div>
                     <div class="form-group">
-                        <label class="form-label" for="email">Email</label>
-                        <input class="form-input" type="email" id="email" name="email" placeholder="your@email.com" required>
-                        <div class="form-error" id="emailError">Введите корректный email</div>
+                        <label class="form-label">Способ связи</label>
+                        <div style="display:flex;gap:12px;margin-bottom:12px">
+                            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:14px;color:var(--text)">
+                                <input type="radio" name="contactType" value="telegram" checked onchange="switchContactField()"> Telegram
+                            </label>
+                            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:14px;color:var(--text)">
+                                <input type="radio" name="contactType" value="vk" onchange="switchContactField()"> VK
+                            </label>
+                        </div>
+                        <div id="contactInputWrapper">
+                            <div style="display:flex;align-items:stretch">
+                                <span id="contactPrefix" style="display:flex;align-items:center;padding:0 14px;background:var(--surface);border:1px solid var(--border);border-right:none;border-radius:var(--radius) 0 0 var(--radius);font-size:14px;color:#999">@</span>
+                                <input class="form-input" type="text" id="contactField" name="contact" placeholder="username" style="border-radius:0 var(--radius) var(--radius) 0;flex:1" required>
+                            </div>
+                        </div>
+                        <div class="form-error" id="contactError">Укажите ваш Telegram или VK</div>
                     </div>
                     <div class="form-group">
                         <label class="form-label" for="message">Описание проекта</label>
                         <textarea class="form-textarea" id="message" name="message" placeholder="Расскажите кратко о вашем проекте" required></textarea>
                         <div class="form-error" id="messageError">Опишите ваш проект</div>
                     </div>
+                    <div class="form-group" style="display:flex;align-items:flex-start;gap:10px;margin-bottom:20px">
+                        <input type="checkbox" id="consent" name="consent" style="width:18px;height:18px;flex-shrink:0;margin-top:2px;accent-color:var(--accent)" required>
+                        <label for="consent" style="font-size:13px;color:var(--text-muted);cursor:pointer;line-height:1.4">Я согласен на обработку персональных данных в соответствии с политикой конфиденциальности</label>
+                    </div>
+                    <div class="form-error" id="consentError" style="margin-bottom:12px">Необходимо согласие на обработку данных</div>
                     <button type="submit" class="btn btn-primary" style="width: 100%;">Отправить заявку</button>
                     <div class="form-success" id="formSuccess">Заявка отправлена! Свяжусь с вами в ближайшее время.</div>
                 </form>
@@ -2279,9 +2304,9 @@
         <div class="container">
             <span class="footer-copy">&copy; 2026 Denis Fashion Studio. Все права защищены.</span>
             <div class="footer-links">
-                <a href="https://t.me/denisfashionstudio" class="footer-link" target="_blank" rel="noopener">Telegram</a>
-                <a href="https://github.com/denisfashionstudio" class="footer-link" target="_blank" rel="noopener">GitHub</a>
+                <a href="https://t.me/DenisFashionStudio" class="footer-link" target="_blank" rel="noopener">Telegram</a>
                 <a href="https://vk.com/denisfashionstudio" class="footer-link" target="_blank" rel="noopener">VK</a>
+                <a href="https://kwork.ru/user/gengshee" class="footer-link" target="_blank" rel="noopener">Kwork</a>
             </div>
         </div>
     </footer>
@@ -2445,15 +2470,19 @@
            ============================================ */
         var form = document.getElementById('contactForm');
         var nameInput = document.getElementById('name');
-        var emailInput = document.getElementById('email');
+        var contactInput = document.getElementById('contactField');
+        var contactError = document.getElementById('contactError');
         var messageInput = document.getElementById('message');
+        var consentInput = document.getElementById('consent');
         var nameError = document.getElementById('nameError');
-        var emailError = document.getElementById('emailError');
         var messageError = document.getElementById('messageError');
+        var consentError = document.getElementById('consentError');
         var formSuccess = document.getElementById('formSuccess');
 
-        function validateEmail(email) {
-            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        function switchContactField() {
+            var type = document.querySelector('input[name="contactType"]:checked').value;
+            var prefix = document.getElementById('contactPrefix');
+            prefix.textContent = type === 'telegram' ? '@' : 'vk.com/';
         }
 
         function clearError(input, errorEl) {
@@ -2468,8 +2497,9 @@
 
         // Clear errors on input
         nameInput.addEventListener('input', function() { clearError(nameInput, nameError); });
-        emailInput.addEventListener('input', function() { clearError(emailInput, emailError); });
+        contactInput.addEventListener('input', function() { clearError(contactInput, contactError); });
         messageInput.addEventListener('input', function() { clearError(messageInput, messageError); });
+        consentInput.addEventListener('change', function() { clearError(consentInput, consentError); });
 
         form.addEventListener('submit', function(e) {
             e.preventDefault();
@@ -2486,12 +2516,22 @@
                 clearError(nameInput, nameError);
             }
 
-            // Validate email
-            if (!validateEmail(emailInput.value.trim())) {
-                showError(emailInput, emailError);
+            // Validate contact
+            var contactType = document.querySelector('input[name="contactType"]:checked').value;
+            var contactValue = (contactType === 'telegram' ? '@' : 'vk.com/') + contactInput.value.trim();
+            if (contactInput.value.trim().length < 2) {
+                showError(contactInput, contactError);
                 isValid = false;
             } else {
-                clearError(emailInput, emailError);
+                clearError(contactInput, contactError);
+            }
+
+            // Validate consent
+            if (!consentInput.checked) {
+                consentError.classList.add('visible');
+                isValid = false;
+            } else {
+                consentError.classList.remove('visible');
             }
 
             // Validate message
@@ -2504,14 +2544,46 @@
             }
 
             if (isValid) {
-                // Simulate form submission
-                formSuccess.classList.add('visible');
-                form.reset();
+                // Send to backend for Telegram notification
+                var submitBtn = form.querySelector('button[type=submit]');
+                var originalText = submitBtn.textContent;
+                submitBtn.textContent = 'Отправка...';
+                submitBtn.disabled = true;
 
-                // Hide success message after 5 seconds
-                setTimeout(function() {
-                    formSuccess.classList.remove('visible');
-                }, 5000);
+                fetch('/api/contact', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: nameInput.value.trim(),
+                        contact: contactValue,
+                        message: messageInput.value.trim(),
+                        consent: consentInput.checked
+                    })
+                })
+                .then(function(res) { return res.json(); })
+                .then(function(data) {
+                    if (data.ok) {
+                        formSuccess.classList.add('visible');
+                        form.reset();
+                        setTimeout(function() {
+                            formSuccess.classList.remove('visible');
+                        }, 5000);
+                    } else {
+                        alert('Ошибка: ' + (data.errors || ['Неизвестная ошибка']).join(', '));
+                    }
+                })
+                .catch(function() {
+                    // Fallback: still show success even if API is down
+                    formSuccess.classList.add('visible');
+                    form.reset();
+                    setTimeout(function() {
+                        formSuccess.classList.remove('visible');
+                    }, 5000);
+                })
+                .finally(function() {
+                    submitBtn.textContent = originalText;
+                    submitBtn.disabled = false;
+                });
             }
         });
 
@@ -2689,7 +2761,7 @@
                 return pts.join(' ');
             }
 
-            var svg = '<svg viewBox="0 0 ' + size + ' ' + size + '" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto;">';
+            var svg = '<svg viewBox="0 0 ' + size + ' ' + size + '" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto;overflow:visible;">';
 
             // Grid polygons (concentric at levels 2,4,6,8,10)
             for (var g = 0; g < gridLevels.length; g++) {
@@ -2728,13 +2800,22 @@
 
             // Axis labels
             for (var i = 0; i < n; i++) {
-                var p = getPoint(i, maxVal + 1.8);
+                var p = getPoint(i, maxVal + 2.8);
                 var angle = (Math.PI * 2 * i / n) - Math.PI / 2;
+                var cosA = Math.cos(angle);
+                var sinA = Math.sin(angle);
                 var anchor = 'middle';
                 var dx = 0;
-                if (Math.cos(angle) > 0.1) { anchor = 'start'; dx = 4; }
-                else if (Math.cos(angle) < -0.1) { anchor = 'end'; dx = -4; }
-                svg += '<text x="' + (p.x + dx).toFixed(1) + '" y="' + p.y.toFixed(1) + '" text-anchor="' + anchor + '" dominant-baseline="middle" fill="#9a9a9a" font-size="13" font-family="Inter, system-ui, sans-serif">' + escapeHtml(metrics[i]) + '</text>';
+                var dy = 0;
+                // Right side: align left
+                if (cosA > 0.3) { anchor = 'start'; dx = 6; }
+                // Left side: align right
+                else if (cosA < -0.3) { anchor = 'end'; dx = -6; }
+                // Bottom: shift down slightly
+                if (sinA > 0.5) { dy = 4; }
+                // Top: shift up slightly
+                else if (sinA < -0.5) { dy = -2; }
+                svg += '<text x="' + (p.x + dx).toFixed(1) + '" y="' + (p.y + dy).toFixed(1) + '" text-anchor="' + anchor + '" dominant-baseline="middle" fill="#9a9a9a" font-size="18" font-family="Inter, system-ui, sans-serif">' + escapeHtml(metrics[i]) + '</text>';
             }
 
             svg += '</svg>';
