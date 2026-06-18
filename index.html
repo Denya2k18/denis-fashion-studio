@@ -1573,24 +1573,35 @@
             background: var(--accent);
         }
 
-        /* Numbered steps */
+        /* Numbered steps — vertical timeline */
         .case-steps {
             counter-reset: step;
+            position: relative;
+            padding-left: 0;
+        }
+
+        .case-steps::before {
+            content: '';
+            position: absolute;
+            left: 19px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--border);
         }
 
         .case-step {
             counter-increment: step;
-            display: flex;
-            gap: 20px;
-            padding: 24px 0;
-            border-bottom: 1px solid var(--border);
+            position: relative;
+            padding-left: 56px;
+            padding-top: 20px;
+            padding-bottom: 20px;
+            border-left: none;
+            border-bottom: none;
             transition: all 0.3s ease;
-            border-left: 2px solid transparent;
-            padding-left: 20px;
         }
 
         .case-step:hover {
-            border-left-color: var(--accent);
             background: rgba(77, 148, 255, 0.03);
         }
 
@@ -1599,17 +1610,33 @@
         }
 
         .case-step-num {
+            position: absolute;
+            left: 0;
+            top: 20px;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--surface);
+            border: 2px solid var(--border);
+            border-radius: 50%;
             font-family: var(--font-display);
-            font-size: 28px;
+            font-size: 16px;
             font-weight: 800;
             color: var(--accent);
             line-height: 1;
-            flex-shrink: 0;
-            width: 40px;
+            z-index: 1;
+            transition: all 0.3s ease;
         }
 
         .case-step-num::before {
             content: counter(step, decimal-leading-zero);
+        }
+
+        .case-step:hover .case-step-num {
+            border-color: var(--accent);
+            background: var(--accent-glow);
         }
 
         .case-step-body h4 {
@@ -1900,6 +1927,116 @@
             .lightbox-prev { left: 8px; width: 44px; height: 44px; font-size: 26px; }
             .lightbox-next { right: 8px; width: 44px; height: 44px; font-size: 26px; }
             .lightbox-close { top: 12px; right: 12px; width: 40px; height: 40px; font-size: 24px; }
+        }
+
+        /* ============================================
+           COMPETITOR SCREENSHOTS GALLERY
+           ============================================ */
+        .competitor-screenshots {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .competitor-screenshot-card {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .competitor-screenshot-card:hover {
+            border-color: var(--border-light);
+            box-shadow: 0 0 24px rgba(77, 148, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .competitor-screenshot-card img {
+            width: 100%;
+            max-height: 300px;
+            object-fit: cover;
+            display: block;
+            border-radius: 12px 12px 0 0;
+        }
+
+        .competitor-screenshot-label {
+            display: block;
+            padding: 10px 14px;
+            font-size: 13px;
+            color: var(--text-muted);
+            font-style: italic;
+            line-height: 1.4;
+        }
+
+        /* ============================================
+           COMPARISON RADAR CHART
+           ============================================ */
+        .comparison-chart {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .comparison-chart svg {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .chart-legend {
+            display: flex;
+            gap: 24px;
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .chart-legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .chart-legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        /* ============================================
+           NEW SECTIONS — RESPONSIVE
+           ============================================ */
+        @media (max-width: 768px) {
+            .competitor-screenshots {
+                grid-template-columns: 1fr;
+            }
+
+            .competitor-screenshot-card img {
+                max-height: 220px;
+            }
+
+            .comparison-chart svg {
+                max-width: 360px;
+            }
+
+            .case-steps::before {
+                left: 15px;
+            }
+
+            .case-step {
+                padding-left: 44px;
+            }
+
+            .case-step-num {
+                width: 32px;
+                height: 32px;
+                font-size: 13px;
+            }
         }
     </style>
 </head>
@@ -2410,9 +2547,9 @@
                     html += renderParagraphs(block.content);
                 } else if (block.type === 'image' && block.url) {
                     html += '<figure class="case-inline-image">';
-                    html += '<img src="' + block.url + '" alt="' + (block.label || '') + '" loading="lazy">';
+                    html += '<img src="' + block.url + '" alt="' + escapeHtml(block.label || '') + '" loading="lazy">';
                     if (block.label) {
-                        html += '<figcaption>' + block.label + '</figcaption>';
+                        html += '<figcaption>' + escapeHtml(block.label) + '</figcaption>';
                     }
                     html += '</figure>';
                 }
@@ -2443,7 +2580,7 @@
             var html = '';
             visible.forEach(function(p) {
                 var imgSrc = p.thumbnail || '';
-                var imgAlt = p.title + ' — ' + (p.niche || '');
+                var imgAlt = escapeHtml(p.title) + ' — ' + escapeHtml(p.niche || '');
                 var gradientStyle = '';
                 var imgTag = '';
 
@@ -2457,9 +2594,9 @@
                 html += '<div class="portfolio-card" onclick="openCase(\'' + p.id + '\')">';
                 html += imgTag;
                 html += '<div class="portfolio-overlay">';
-                html += '<span class="portfolio-category">' + (p.category || '') + '</span>';
-                html += '<h3 class="portfolio-title">' + p.title + '</h3>';
-                html += '<p class="portfolio-desc">' + (p.niche || '') + '</p>';
+                html += '<span class="portfolio-category">' + escapeHtml(p.category || '') + '</span>';
+                html += '<h3 class="portfolio-title">' + escapeHtml(p.title) + '</h3>';
+                html += '<p class="portfolio-desc">' + escapeHtml(p.niche || '') + '</p>';
                 html += '<span class="portfolio-link">Смотреть кейс <span>&rarr;</span></span>';
                 html += '</div>';
                 html += '</div>';
@@ -2517,6 +2654,100 @@
         var caseContent = document.getElementById('caseContent');
         var caseCloseBtn = document.getElementById('caseClose');
 
+        /**
+         * Render an inline SVG radar/spider chart comparing our scores vs competitor.
+         * Returns an HTML string with the chart + legend, or empty string if data is missing.
+         */
+        function renderComparisonChart(comparison) {
+            if (!comparison || !comparison.metrics || !comparison.ourScore || !comparison.competitorScore) return '';
+
+            var metrics = comparison.metrics;
+            var ourData = comparison.ourScore;
+            var compData = comparison.competitorScore;
+            var compName = comparison.competitorName || 'Конкурент';
+            var n = metrics.length;
+            if (n < 3) return '';
+
+            var size = 500;
+            var center = size / 2;
+            var radius = 180;
+            var maxVal = 10;
+            var gridLevels = [2, 4, 6, 8, 10];
+
+            function getPoint(index, value) {
+                var angle = (Math.PI * 2 * index / n) - Math.PI / 2;
+                var r = (value / maxVal) * radius;
+                return { x: center + r * Math.cos(angle), y: center + r * Math.sin(angle) };
+            }
+
+            function polygonPoints(data) {
+                var pts = [];
+                for (var i = 0; i < n; i++) {
+                    var p = getPoint(i, data[i] || 0);
+                    pts.push(p.x.toFixed(1) + ',' + p.y.toFixed(1));
+                }
+                return pts.join(' ');
+            }
+
+            var svg = '<svg viewBox="0 0 ' + size + ' ' + size + '" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto;">';
+
+            // Grid polygons (concentric at levels 2,4,6,8,10)
+            for (var g = 0; g < gridLevels.length; g++) {
+                var level = gridLevels[g];
+                var pts = [];
+                for (var i = 0; i < n; i++) {
+                    var p = getPoint(i, level);
+                    pts.push(p.x.toFixed(1) + ',' + p.y.toFixed(1));
+                }
+                svg += '<polygon points="' + pts.join(' ') + '" fill="none" stroke="#222228" stroke-width="1" opacity="0.5"/>';
+            }
+
+            // Axis lines from center to each vertex
+            for (var i = 0; i < n; i++) {
+                var p = getPoint(i, maxVal);
+                svg += '<line x1="' + center + '" y1="' + center + '" x2="' + p.x.toFixed(1) + '" y2="' + p.y.toFixed(1) + '" stroke="#222228" stroke-width="1" opacity="0.3"/>';
+            }
+
+            // Competitor polygon (drawn first, behind)
+            svg += '<polygon points="' + polygonPoints(compData) + '" fill="#6d6d6d" fill-opacity="0.1" stroke="#6d6d6d" stroke-width="2"/>';
+
+            // Our polygon (drawn on top)
+            svg += '<polygon points="' + polygonPoints(ourData) + '" fill="#4d94ff" fill-opacity="0.2" stroke="#4d94ff" stroke-width="2"/>';
+
+            // Our data dots
+            for (var i = 0; i < n; i++) {
+                var p = getPoint(i, ourData[i] || 0);
+                svg += '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="4" fill="#4d94ff"/>';
+            }
+
+            // Competitor data dots
+            for (var i = 0; i < n; i++) {
+                var p = getPoint(i, compData[i] || 0);
+                svg += '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="3" fill="#6d6d6d"/>';
+            }
+
+            // Axis labels
+            for (var i = 0; i < n; i++) {
+                var p = getPoint(i, maxVal + 1.8);
+                var angle = (Math.PI * 2 * i / n) - Math.PI / 2;
+                var anchor = 'middle';
+                var dx = 0;
+                if (Math.cos(angle) > 0.1) { anchor = 'start'; dx = 4; }
+                else if (Math.cos(angle) < -0.1) { anchor = 'end'; dx = -4; }
+                svg += '<text x="' + (p.x + dx).toFixed(1) + '" y="' + p.y.toFixed(1) + '" text-anchor="' + anchor + '" dominant-baseline="middle" fill="#9a9a9a" font-size="13" font-family="Inter, system-ui, sans-serif">' + escapeHtml(metrics[i]) + '</text>';
+            }
+
+            svg += '</svg>';
+
+            // Legend
+            var legend = '<div class="chart-legend">';
+            legend += '<span class="chart-legend-item"><span class="chart-legend-dot" style="background:#4d94ff"></span>Мы</span>';
+            legend += '<span class="chart-legend-item"><span class="chart-legend-dot" style="background:#6d6d6d"></span>' + escapeHtml(compName) + '</span>';
+            legend += '</div>';
+
+            return '<div class="comparison-chart">' + svg + legend + '</div>';
+        }
+
         function renderCase(id) {
             var c = caseStudies[id];
             if (!c) return '';
@@ -2546,9 +2777,9 @@
             html += '<div class="case-hero-image" style="background-image: ' + c.heroGradient + ';">';
             html += particles;
             html += '<div class="case-hero-inner">';
-            html += '<h1 class="case-hero-title">' + c.title + '</h1>';
+            html += '<h1 class="case-hero-title">' + escapeHtml(c.title) + '</h1>';
             html += '<div class="case-hero-accent-line"></div>';
-            html += '<p class="case-hero-subtitle">' + c.subtitle + '</p>';
+            html += '<p class="case-hero-subtitle">' + escapeHtml(c.subtitle) + '</p>';
             html += '</div>';
             html += '<div class="case-hero-scroll-hint"><span></span></div>';
             html += '</div>';
@@ -2570,30 +2801,77 @@
             html += renderBlocks(c.about);
             html += '</div>';
 
-            // Competitors section
+            // Competitors section — text
             html += '<div class="case-section">';
             html += '<h3 class="case-section-title">Анализ конкурентов</h3>';
             html += renderBlocks(competitors.text);
+            html += '</div>';
+
+            // Competitor screenshots gallery (optional)
+            if (competitors.screenshots && competitors.screenshots.length) {
+                html += '<div class="case-section">';
+                html += '<h3 class="case-section-title">Скриншоты конкурентов</h3>';
+                html += '<div class="competitor-screenshots">';
+                competitors.screenshots.forEach(function(s, i) {
+                    if (s.url) {
+                        html += '<div class="competitor-screenshot-card" data-comp-screenshot-index="' + i + '">';
+                        html += '<img src="' + s.url + '" alt="' + escapeHtml(s.label || '') + '" loading="lazy">';
+                        if (s.label) {
+                            html += '<span class="competitor-screenshot-label">' + escapeHtml(s.label) + '</span>';
+                        }
+                        html += '</div>';
+                    }
+                });
+                html += '</div>';
+                html += '</div>';
+            }
+
+            // Comparison radar chart (optional)
+            if (competitors.comparison) {
+                var chartHtml = renderComparisonChart(competitors.comparison);
+                if (chartHtml) {
+                    html += '<div class="case-section">';
+                    html += '<h3 class="case-section-title">Сравнение с конкурентами</h3>';
+                    html += chartHtml;
+                    html += '</div>';
+                }
+            }
+
+            // Competitors bullets (optional)
             if (competitors.bullets && competitors.bullets.length) {
+                html += '<div class="case-section">';
+                html += '<h3 class="case-section-title">Ключевые отличия</h3>';
                 html += '<ul>';
                 competitors.bullets.forEach(function(b) { html += '<li>' + escapeHtml(b) + '</li>'; });
                 html += '</ul>';
+                html += '</div>';
             }
-            html += '</div>';
 
             
 
             // Steps section
             html += '<div class="case-section">';
             html += '<h3 class="case-section-title">Этапы работы</h3>';
-            html += '<div class="case-steps">';
-            steps.forEach(function(s) {
-                html += '<div class="case-step">';
-                html += '<div class="case-step-num"></div>';
-                html += '<div class="case-step-body"><h4>' + escapeHtml(s.title) + '</h4><p>' + escapeHtml(s.description || s.desc || '') + '</p></div>';
+            var processEnabled = c.processDiagram && c.processDiagram.enabled !== false;
+            if (processEnabled) {
+                html += '<div class="case-steps">';
+                steps.forEach(function(s) {
+                    html += '<div class="case-step">';
+                    html += '<div class="case-step-num"></div>';
+                    html += '<div class="case-step-body"><h4>' + escapeHtml(s.title) + '</h4><p>' + escapeHtml(s.description || s.desc || '') + '</p></div>';
+                    html += '</div>';
+                });
                 html += '</div>';
-            });
-            html += '</div>';
+            } else {
+                html += '<ul style="list-style:none;padding:0">';
+                steps.forEach(function(s) {
+                    html += '<li style="padding:12px 0;border-bottom:1px solid var(--border)">';
+                    html += '<strong>' + escapeHtml(s.title) + '</strong>';
+                    html += '<p style="color:var(--text-secondary);margin:4px 0 0">' + escapeHtml(s.description || s.desc || '') + '</p>';
+                    html += '</li>';
+                });
+                html += '</ul>';
+            }
             html += '</div>';
 
             
@@ -2612,7 +2890,7 @@
                 var gallerySrc = g.url || g.src || '';
                 var bg = g.gradient || (gallerySrc ? "url('" + gallerySrc + "') center/cover" : c.heroGradient);
                 html += '<div class="case-gallery-item" data-gallery-index="' + i + '" style="background: ' + bg + ';' + (gallerySrc ? 'cursor:pointer;' : '') + '">';
-                html += '<span class="case-gallery-label">' + g.label + '</span>';
+                html += '<span class="case-gallery-label">' + escapeHtml(g.label) + '</span>';
                 html += '</div>';
             });
             html += '</div>';
@@ -2637,11 +2915,21 @@
             // Attach lightbox click handlers to gallery items
             var galleryItems = caseContent.querySelectorAll('.case-gallery-item');
             var galleryData = caseStudies[id] ? (caseStudies[id].gallery || []) : [];
+            // Pre-filter gallery data and map original→filtered indices
+            var filteredGallery = [];
+            var indexMap = [];
+            galleryData.forEach(function(item, i) {
+                if (item.url || item.src) {
+                    indexMap[i] = filteredGallery.length;
+                    filteredGallery.push(item);
+                }
+            });
             galleryItems.forEach(function(item) {
-                var idx = parseInt(item.getAttribute('data-gallery-index'));
-                if (idx >= 0 && galleryData[idx] && (galleryData[idx].url || galleryData[idx].src)) {
+                var origIdx = parseInt(item.getAttribute('data-gallery-index'));
+                var filteredIdx = indexMap[origIdx];
+                if (filteredIdx !== undefined) {
                     item.addEventListener('click', function() {
-                        openLightbox(galleryData, idx);
+                        openLightbox(filteredGallery, filteredIdx);
                     });
                 }
             });
@@ -2655,6 +2943,28 @@
                     var alt = img.getAttribute('alt') || '';
                     openLightbox([{ url: src, label: alt }], 0);
                 });
+            });
+
+            // Attach lightbox to competitor screenshots
+            var compScreenshotCards = caseContent.querySelectorAll('.competitor-screenshot-card');
+            var compScreenshotsData = (caseStudies[id] && caseStudies[id].competitors && caseStudies[id].competitors.screenshots) ? caseStudies[id].competitors.screenshots : [];
+            var filteredCompSs = [];
+            var compSsIndexMap = [];
+            compScreenshotsData.forEach(function(item, i) {
+                if (item.url) {
+                    compSsIndexMap[i] = filteredCompSs.length;
+                    filteredCompSs.push(item);
+                }
+            });
+            compScreenshotCards.forEach(function(card) {
+                var origIdx = parseInt(card.getAttribute('data-comp-screenshot-index'));
+                var filteredIdx = compSsIndexMap[origIdx];
+                if (filteredIdx !== undefined) {
+                    card.style.cursor = 'pointer';
+                    card.addEventListener('click', function() {
+                        openLightbox(filteredCompSs, filteredIdx);
+                    });
+                }
             });
         }
 

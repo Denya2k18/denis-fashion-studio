@@ -15,6 +15,7 @@
   --text-muted:#888;
   --accent:#4d94ff;
   --accent-hover:#3a7de6;
+  --accent-glow: rgba(77, 148, 255, 0.15);
   --danger:#e04040;
   --danger-hover:#c03030;
   --success:#34c759;
@@ -556,6 +557,54 @@ a:hover{text-decoration:underline}
         </div>
       </div>
 
+      <!-- Сравнение с конкурентами -->
+      <div class="form-section">
+        <h3>Сравнение с конкурентами</h3>
+        <div class="form-group">
+          <label for="f-comp-name">Название конкурента (для графика)</label>
+          <input type="text" id="f-comp-name" placeholder="Например: Среднее по рынку">
+        </div>
+        <div class="form-group">
+          <label>Метрики и оценки</label>
+          <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px">Укажите метрики (через запятую) и оценки по 10-балльной шкале</p>
+          
+          <div style="margin-bottom:12px">
+            <label style="font-size:12px">Метрики</label>
+            <input type="text" id="f-comp-metrics" placeholder="Дизайн, Скорость, Адаптив, Конверсия, Цена" style="width:100%;padding:10px 12px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-size:13px">
+          </div>
+          
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div>
+              <label style="font-size:12px;color:var(--accent)">Наши оценки</label>
+              <input type="text" id="f-comp-our" placeholder="9, 8, 10, 9, 8" style="width:100%;padding:10px 12px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-size:13px">
+            </div>
+            <div>
+              <label style="font-size:12px;color:var(--text-muted)">Оценки конкурентов</label>
+              <input type="text" id="f-comp-comp" placeholder="5, 4, 3, 6, 5" style="width:100%;padding:10px 12px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-size:13px">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Скриншоты конкурентов -->
+      <div class="form-section">
+        <h3>Скриншоты конкурентов</h3>
+        <div class="dynamic-list" id="comp-screenshots-list"></div>
+        <button type="button" class="btn-add" onclick="addCompScreenshot()">+ Добавить скриншот конкурента</button>
+      </div>
+
+      <!-- Диаграмма процесса -->
+      <div class="form-section">
+        <h3>Диаграмма процесса</h3>
+        <div class="form-group">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+            <input type="checkbox" id="f-process-diagram" checked style="width:18px;height:18px;accent-color:var(--accent)">
+            Показывать визуальную диаграмму этапов работы
+          </label>
+          <p style="font-size:12px;color:var(--text-muted);margin-top:4px">Вместо простого списка этапов будет показан визуальный таймлайн</p>
+        </div>
+      </div>
+
       <!-- Этапы -->
       <div class="form-section">
         <h3>Этапы</h3>
@@ -607,6 +656,8 @@ let editingId = null;
 let galleryCounter = 0;
 let bulletCounter = 0;
 let stepCounter = 0;
+let compScreenshotCounter = 0;
+let blockCounters = {};
 
 // ─── Toast ───
 function showToast(message, type = 'info') {
@@ -776,6 +827,8 @@ function openEditor(id) {
   document.getElementById('comp-bullets-list').innerHTML = '';
   document.getElementById('steps-list').innerHTML = '';
   document.getElementById('gallery-list').innerHTML = '';
+  document.getElementById('comp-screenshots-list').innerHTML = '';
+  compScreenshotCounter = 0;
 
   // Clear block builders
   var blockLists = ['about-blocks-list', 'comp-text-blocks-list', 'result-blocks-list'];
@@ -800,6 +853,13 @@ function openEditor(id) {
   document.getElementById('f-result').value = '';
   document.getElementById('heroImage-url').textContent = '';
   document.getElementById('thumbnail-url').textContent = '';
+
+  // Clear comparison fields
+  document.getElementById('f-comp-name').value = '';
+  document.getElementById('f-comp-metrics').value = '';
+  document.getElementById('f-comp-our').value = '';
+  document.getElementById('f-comp-comp').value = '';
+  document.getElementById('f-process-diagram').checked = true;
   resetPreview('heroImage-preview');
   resetPreview('thumbnail-preview');
 
@@ -872,6 +932,21 @@ function fillForm(p) {
   const bullets = comp.bullets || [];
   bullets.forEach(b => addBullet(typeof b === 'string' ? b : (b.text || b)));
 
+  // Comparison data
+  const comparison = comp.comparison || {};
+  document.getElementById('f-comp-name').value = comparison.competitorName || '';
+  document.getElementById('f-comp-metrics').value = (comparison.metrics || []).join(', ');
+  document.getElementById('f-comp-our').value = (comparison.ourScore || []).join(', ');
+  document.getElementById('f-comp-comp').value = (comparison.competitorScore || []).join(', ');
+
+  // Competitor screenshots
+  const compScreenshots = comp.screenshots || [];
+  compScreenshots.forEach(s => addCompScreenshot(s.url, s.label));
+
+  // Process diagram
+  const processDiagram = p.processDiagram || {};
+  document.getElementById('f-process-diagram').checked = processDiagram.enabled !== false;
+
   const steps = p.steps || [];
   steps.forEach(s => addStep(s.title || s.name || '', s.description || s.desc || ''));
 
@@ -905,11 +980,16 @@ function collectFormData() {
     about: collectBlocks('about-blocks'),
     competitors: {
       text: collectBlocks('comp-text-blocks'),
-      bullets: collectBullets()
+      bullets: collectBullets(),
+      comparison: collectComparison(),
+      screenshots: collectCompScreenshots()
     },
     steps: collectSteps(),
     result: collectBlocks('result-blocks'),
-    gallery: collectGallery()
+    gallery: collectGallery(),
+    processDiagram: {
+      enabled: document.getElementById('f-process-diagram').checked
+    }
   };
   return data;
 }
@@ -1288,8 +1368,6 @@ function parseGradientColors(css) {
 }
 
 // ─── Block Builder ───
-let blockCounters = {};
-
 function getBlockCounter(containerId) {
   if (!blockCounters[containerId]) blockCounters[containerId] = 0;
   return blockCounters[containerId]++;
@@ -1653,6 +1731,117 @@ async function uploadSingleGalleryFile(file, itemElement) {
     if (urlDisplay) { urlDisplay.textContent = 'Ошибка загрузки'; urlDisplay.style.color = 'var(--danger)'; }
     throw e;
   }
+}
+
+// ─── Competitor Screenshots ───
+function addCompScreenshot(url, label) {
+  var list = document.getElementById('comp-screenshots-list');
+  var id = 'comp-ss-' + (compScreenshotCounter++);
+  var div = document.createElement('div');
+  div.className = 'gallery-item';
+  div.id = id;
+
+  var previewHtml = url
+    ? '<img class="gallery-preview" src="' + escapeAttr(url) + '" alt="preview" onerror="this.style.display=\'none\'">'
+    : '<div class="gallery-preview" style="display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--text-muted)">нет</div>';
+
+  div.innerHTML = previewHtml +
+    '<div class="gallery-fields">' +
+    '<input type="file" accept="image/*" onchange="previewCompScreenshotFile(this,\'' + id + '\')">' +
+    '<input type="text" class="gallery-label" placeholder="Подпись (например: Конкурент А — шаблонный сайт)" value="' + escapeAttr(label || '') + '">' +
+    '<input type="hidden" class="gallery-url" value="' + escapeAttr(url || '') + '">' +
+    '<div class="upload-url gallery-upload-url">' + (url ? escapeHtml(url) : '') + '</div>' +
+    '<button type="button" class="btn btn-sm btn-secondary" onclick="uploadCompScreenshotFile(\'' + id + '\')">Загрузить</button>' +
+    '</div>' +
+    '<div class="gallery-actions">' +
+    '<button type="button" class="btn-icon gallery-move-btn" title="Вверх" onclick="moveGalleryItem(\'' + id + '\', -1)">▲</button>' +
+    '<button type="button" class="btn-icon gallery-move-btn" title="Вниз" onclick="moveGalleryItem(\'' + id + '\', 1)">▼</button>' +
+    '<button type="button" class="btn-icon gallery-remove-btn" title="Удалить" onclick="removeItem(\'' + id + '\')">✕</button>' +
+    '</div>';
+  list.appendChild(div);
+}
+
+function previewCompScreenshotFile(input, itemId) {
+  var file = input.files[0];
+  if (!file) return;
+  var item = document.getElementById(itemId);
+  if (!item) return;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    var preview = item.querySelector('.gallery-preview');
+    if (preview) {
+      if (preview.tagName === 'IMG') {
+        preview.src = e.target.result;
+      } else {
+        var img = document.createElement('img');
+        img.className = 'gallery-preview';
+        img.src = e.target.result;
+        preview.replaceWith(img);
+      }
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+async function uploadCompScreenshotFile(itemId) {
+  var item = document.getElementById(itemId);
+  if (!item) return;
+  var fileInput = item.querySelector('input[type="file"]');
+  var file = fileInput.files[0];
+  if (!file) { showToast('Выберите файл', 'error'); return; }
+
+  var formData = new FormData();
+  formData.append('file', file);
+
+  try {
+    var data = await api('POST', '/api/upload', formData, true);
+    if (data && data.url) {
+      var urlInput = item.querySelector('.gallery-url');
+      if (urlInput) urlInput.value = data.url;
+      var preview = item.querySelector('.gallery-preview');
+      if (preview && preview.tagName === 'IMG') {
+        preview.src = data.url;
+      }
+      var urlDisplay = item.querySelector('.gallery-upload-url');
+      if (urlDisplay) urlDisplay.textContent = data.url;
+      showToast('Файл загружен', 'success');
+    }
+  } catch { /* error already shown */ }
+}
+
+function collectCompScreenshots() {
+  var items = document.querySelectorAll('#comp-screenshots-list .gallery-item');
+  var result = [];
+  items.forEach(function(item) {
+    var urlInput = item.querySelector('.gallery-url');
+    var labelInput = item.querySelector('.gallery-label');
+    var url = urlInput ? urlInput.value.trim() : '';
+    var label = labelInput ? labelInput.value.trim() : '';
+    if (url) result.push({ url: url, label: label });
+  });
+  return result;
+}
+
+function collectComparison() {
+  var name = document.getElementById('f-comp-name').value.trim();
+  var metricsStr = document.getElementById('f-comp-metrics').value.trim();
+  var ourStr = document.getElementById('f-comp-our').value.trim();
+  var compStr = document.getElementById('f-comp-comp').value.trim();
+
+  if (!name && !metricsStr) return null;
+
+  var metrics = metricsStr ? metricsStr.split(',').map(function(s) { return s.trim(); }).filter(Boolean) : [];
+  var ourScore = ourStr ? ourStr.split(',').map(function(s) { return parseFloat(s.trim()); }).filter(function(n) { return !isNaN(n); }) : [];
+  var competitorScore = compStr ? compStr.split(',').map(function(s) { return parseFloat(s.trim()); }).filter(function(n) { return !isNaN(n); }) : [];
+
+  if (!metrics.length && !ourScore.length) return null;
+
+  return {
+    competitorName: name || 'Конкуренты',
+    metrics: metrics,
+    ourScore: ourScore,
+    competitorScore: competitorScore
+  };
 }
 
 // ─── Utilities ───
