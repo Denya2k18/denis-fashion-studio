@@ -1,0 +1,12 @@
+# Admin panel — local only, not deployed to Vercel
+admin.html
+admin_server.py
+startup_admin.bat
+
+# Development
+.git
+.gitignore
+.vercelignore
+plans
+Projects
+Reference

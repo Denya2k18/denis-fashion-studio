@@ -1,7 +1,4 @@
-# Uploaded media (user-generated)
-data/uploads/
-
-# Python
+# Python (local dev only)
 __pycache__/
 *.pyc
 *.pyo
@@ -13,3 +10,8 @@ Thumbs.db
 # IDE
 .vscode/
 .idea/
+
+# Obsidian (local reference only)
+Projects/
+Reference/
+plans/

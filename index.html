@@ -29,6 +29,7 @@
             --font-body: 'Inter', system-ui, -apple-system, sans-serif;
             --container: 1200px;
             --ease: cubic-bezier(0.16, 1, 0.3, 1);
+            --radius: 12px;
         }
 
         /* ============================================
@@ -851,6 +852,108 @@
             color: var(--text-muted);
         }
 
+        /* Contact method toggle — pill-style radio buttons */
+        .contact-method-toggle {
+            display: inline-flex;
+            gap: 4px;
+            padding: 4px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            margin-bottom: 12px;
+        }
+
+        .contact-method-option {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 20px;
+            font-family: var(--font-body);
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: 11px;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.3s var(--ease);
+            white-space: nowrap;
+        }
+
+        .contact-method-option:hover {
+            color: var(--text);
+            background: var(--surface-hover);
+            transform: translateY(-1px);
+        }
+
+        .contact-method-option input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+            pointer-events: none;
+        }
+
+        .contact-method-option:has(input:focus-visible) {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        .contact-method-option:has(input:checked) {
+            color: #ffffff;
+            background: var(--accent);
+            border-color: var(--accent);
+            box-shadow: 0 4px 20px rgba(77, 148, 255, 0.3), 0 0 0 1px rgba(77, 148, 255, 0.2);
+        }
+
+        .contact-method-option:has(input:checked):hover {
+            background: var(--accent-hover);
+            border-color: var(--accent-hover);
+            box-shadow: 0 6px 24px rgba(77, 148, 255, 0.4), 0 0 0 1px rgba(77, 148, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        /* SVG icons */
+        .contact-method-icon {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+            transition: opacity 0.3s var(--ease);
+        }
+
+        .contact-method-icon svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* Icon color sync with option state */
+        .contact-method-option .contact-method-icon svg path,
+        .contact-method-option .contact-method-icon svg rect,
+        .contact-method-option .contact-method-icon svg circle {
+            fill: currentColor;
+            transition: fill 0.3s var(--ease);
+        }
+
+        .contact-method-option:has(input:checked) .contact-method-icon svg path,
+        .contact-method-option:has(input:checked) .contact-method-icon svg rect,
+        .contact-method-option:has(input:checked) .contact-method-icon svg circle {
+            fill: #ffffff;
+        }
+
+        /* Subtle pulse animation on select */
+        .contact-method-option:has(input:checked) {
+            animation: contactPulse 0.4s var(--ease);
+        }
+
+        @keyframes contactPulse {
+            0% { transform: scale(1); }
+            40% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+
         /* ============================================
            CONTACT
            ============================================ */
@@ -1185,6 +1288,9 @@
             .contact-grid {
                 gap: 32px;
             }
+
+            .contact-method-option { padding: 10px 14px; font-size: 13px; }
+            .contact-method-icon { width: 16px; height: 16px; }
         }
 
         /* ============================================
@@ -2266,12 +2372,24 @@
                     </div>
                     <div class="form-group">
                         <label class="form-label">Способ связи</label>
-                        <div style="display:flex;gap:12px;margin-bottom:12px">
-                            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:14px;color:var(--text)">
-                                <input type="radio" name="contactType" value="telegram" checked onchange="switchContactField()"> Telegram
+                        <div class="contact-method-toggle">
+                            <label class="contact-method-option">
+                                <input type="radio" name="contactType" value="telegram" checked onchange="switchContactField()">
+                                <span class="contact-method-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69.01-.03.01-.14-.05-.2-.07-.05-.17-.03-.25-.02-.11.02-1.84 1.17-5.2 3.44-.49.34-.94.5-1.34.49-.44-.01-1.29-.25-1.92-.45-.77-.25-1.39-.38-1.33-.81.03-.22.33-.45.9-.68 3.54-1.54 5.9-2.56 7.08-3.05 3.37-1.4 4.07-1.64 4.52-1.65.1 0 .32.02.47.14.12.1.16.23.17.33.02.12.04.38.03.47z" fill="currentColor"/>
+                                    </svg>
+                                </span>
+                                <span class="contact-method-text">Telegram</span>
                             </label>
-                            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:14px;color:var(--text)">
-                                <input type="radio" name="contactType" value="vk" onchange="switchContactField()"> VK
+                            <label class="contact-method-option">
+                                <input type="radio" name="contactType" value="vk" onchange="switchContactField()">
+                                <span class="contact-method-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M15.684 0H8.316C3.724 0 0 3.724 0 8.316v7.368C0 20.276 3.724 24 8.316 24h7.368C20.276 24 24 20.276 24 15.684V8.316C24 3.724 20.276 0 15.684 0zm3.692 16.98h-2.172c-.408 0-.534-.324-1.266-1.062-.638-.618-1.226-1.308-1.694-1.308-.324 0-.414.342-.414.65v1.212c0 .464-.148.742-1.366.742-2.014 0-4.24-1.224-5.812-3.506-2.368-3.442-3.018-6.022-3.018-6.55 0-.288.074-.556.464-.556h2.176c.352 0 .484.16.62.556.68 1.98 1.818 3.708 2.288 3.708.176 0 .256-.08.256-.534V8.724c-.056-.964-.56-1.044-.56-1.39 0-.16.13-.334.344-.334h3.424c.29 0 .392.15.392.482v2.66c0 .288.13.39.214.39.176 0 .324-.104.648-.69.994-1.766 1.704-3.766 1.704-3.766.092-.214.274-.39.632-.39h2.172c.444 0 .542.23.444.556-.184.854-1.97 3.362-1.97 3.362-.156.254-.22.368 0 .65.156.214.674.66 1.016 1.062.632.74 1.114 1.364 1.24 1.774.128.412-.098.626-.502.626z" fill="currentColor"/>
+                                    </svg>
+                                </span>
+                                <span class="contact-method-text">VK</span>
                             </label>
                         </div>
                         <div id="contactInputWrapper">
@@ -2480,7 +2598,8 @@
         var formSuccess = document.getElementById('formSuccess');
 
         function switchContactField() {
-            var type = document.querySelector('input[name="contactType"]:checked').value;
+            var checked = document.querySelector('input[name="contactType"]:checked');
+            var type = checked ? checked.value : 'telegram';
             var prefix = document.getElementById('contactPrefix');
             prefix.textContent = type === 'telegram' ? '@' : 'vk.com/';
         }
