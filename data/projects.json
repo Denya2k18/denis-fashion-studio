@@ -9,7 +9,7 @@
     "niche": "Магазин электроники",
     "heroImage": "",
     "heroGradient": "linear-gradient(135deg, #1a1a2e 0%, #16213e 40%, #0f3460 100%)",
-    "thumbnail": "uploads/elektropoint-hero.png",
+    "thumbnail": "data/uploads/elektropoint-hero.png",
     "meta": {
       "deadline": "2 недели",
       "analysis": "1 день",
@@ -91,15 +91,15 @@
       }
     ],
     "gallery": [
-      { "url": "uploads/elektropoint-hero.png", "label": "Hero — первый экран" },
-      { "url": "uploads/elektropoint-catalog.png", "label": "Каталог товаров" },
-      { "url": "uploads/elektropoint-about.png", "label": "О магазине" },
-      { "url": "uploads/elektropoint-contacts.png", "label": "Контакты" },
-      { "url": "uploads/elektropoint-admin.png", "label": "Админ-панель — дашборд" },
-      { "url": "uploads/elektropoint-admin-products.png", "label": "Админ-панель — товары и остатки" },
-      { "url": "uploads/elektropoint-admin-analytics.png", "label": "Админ-панель — аналитика" },
-      { "url": "uploads/elektropoint-desktop.png", "label": "Полная страница (1920px)" },
-      { "url": "uploads/elektropoint-mobile.png", "label": "Мобильная версия (375px)" }
+      { "url": "data/uploads/elektropoint-hero.png", "label": "Hero — первый экран" },
+      { "url": "data/uploads/elektropoint-catalog.png", "label": "Каталог товаров" },
+      { "url": "data/uploads/elektropoint-about.png", "label": "О магазине" },
+      { "url": "data/uploads/elektropoint-contacts.png", "label": "Контакты" },
+      { "url": "data/uploads/elektropoint-admin.png", "label": "Админ-панель — дашборд" },
+      { "url": "data/uploads/elektropoint-admin-products.png", "label": "Админ-панель — товары и остатки" },
+      { "url": "data/uploads/elektropoint-admin-analytics.png", "label": "Админ-панель — аналитика" },
+      { "url": "data/uploads/elektropoint-desktop.png", "label": "Полная страница (1920px)" },
+      { "url": "data/uploads/elektropoint-mobile.png", "label": "Мобильная версия (375px)" }
     ]
   },
   {
@@ -112,7 +112,7 @@
     "niche": "Кожаные изделия / Крафт",
     "heroImage": "",
     "heroGradient": "linear-gradient(135deg, #1a1a2e 0%, #16213e 40%, #0f3460 100%)",
-    "thumbnail": "uploads/siberia-leather-hero.png",
+    "thumbnail": "data/uploads/siberia-leather-hero.png",
     "meta": {
       "deadline": "1 неделя",
       "analysis": "1 день",
@@ -195,39 +195,39 @@
     ],
     "gallery": [
       {
-        "url": "uploads/siberia-leather-hero.png",
+        "url": "data/uploads/siberia-leather-hero.png",
         "label": "Hero — первый экран"
       },
       {
-        "url": "uploads/siberia-leather-catalog.png",
+        "url": "data/uploads/siberia-leather-catalog.png",
         "label": "Каталог изделий"
       },
       {
-        "url": "uploads/siberia-leather-about.png",
+        "url": "data/uploads/siberia-leather-about.png",
         "label": "О мастере"
       },
       {
-        "url": "uploads/siberia-leather-process.png",
+        "url": "data/uploads/siberia-leather-process.png",
         "label": "Процесс создания"
       },
       {
-        "url": "uploads/siberia-leather-reviews.png",
+        "url": "data/uploads/siberia-leather-reviews.png",
         "label": "Отзывы клиентов"
       },
       {
-        "url": "uploads/siberia-leather-order.png",
+        "url": "data/uploads/siberia-leather-order.png",
         "label": "Форма заказа"
       },
       {
-        "url": "uploads/siberia-leather-contacts.png",
+        "url": "data/uploads/siberia-leather-contacts.png",
         "label": "Контакты"
       },
       {
-        "url": "uploads/siberia-leather-desktop.png",
+        "url": "data/uploads/siberia-leather-desktop.png",
         "label": "Полная страница (1920px)"
       },
       {
-        "url": "uploads/siberia-leather-mobile.png",
+        "url": "data/uploads/siberia-leather-mobile.png",
         "label": "Мобильная версия (375px)"
       }
     ]
@@ -242,7 +242,7 @@
     "niche": "Автосервис",
     "heroImage": "",
     "heroGradient": "linear-gradient(135deg, #fef5f3 0%, #fbdfd9 30%, #f7a896 60%, #f73b20 100%)",
-    "thumbnail": "uploads/garage27-hero.png",
+    "thumbnail": "data/uploads/garage27-hero.png",
     "meta": {
       "deadline": "1 неделя",
       "analysis": "1 день",
@@ -343,35 +343,35 @@
     ],
     "gallery": [
       {
-        "url": "uploads/garage27-hero.png",
+        "url": "data/uploads/garage27-hero.png",
         "label": "Hero — первый экран"
       },
       {
-        "url": "uploads/garage27-services.png",
+        "url": "data/uploads/garage27-services.png",
         "label": "Услуги и цены"
       },
       {
-        "url": "uploads/garage27-workshop.png",
+        "url": "data/uploads/garage27-workshop.png",
         "label": "Наша мастерская"
       },
       {
-        "url": "uploads/garage27-pricing.png",
+        "url": "data/uploads/garage27-pricing.png",
         "label": "Прайс-лист"
       },
       {
-        "url": "uploads/garage27-reviews.png",
+        "url": "data/uploads/garage27-reviews.png",
         "label": "Отзывы клиентов"
       },
       {
-        "url": "uploads/garage27-contacts.png",
+        "url": "data/uploads/garage27-contacts.png",
         "label": "Контакты и форма записи"
       },
       {
-        "url": "uploads/garage27-desktop.png",
+        "url": "data/uploads/garage27-desktop.png",
         "label": "Полная страница (1920px)"
       },
       {
-        "url": "uploads/garage27-mobile.png",
+        "url": "data/uploads/garage27-mobile.png",
         "label": "Мобильная версия (375px)"
       }
     ]
@@ -386,7 +386,7 @@
     "niche": "Кофейня / HoReCa",
     "heroImage": "",
     "heroGradient": "linear-gradient(135deg, #faf6ef 0%, #e8dfd5 50%, #d4c5b0 100%)",
-    "thumbnail": "uploads/bereg-hero.png",
+    "thumbnail": "data/uploads/bereg-hero.png",
     "meta": {
       "deadline": "5 дней",
       "analysis": "1 день",
@@ -487,35 +487,35 @@
     ],
     "gallery": [
       {
-        "url": "uploads/bereg-hero.png",
+        "url": "data/uploads/bereg-hero.png",
         "label": "Hero — первый экран"
       },
       {
-        "url": "uploads/bereg-about.png",
+        "url": "data/uploads/bereg-about.png",
         "label": "О кофейне"
       },
       {
-        "url": "uploads/bereg-menu.png",
+        "url": "data/uploads/bereg-menu.png",
         "label": "Меню (8 позиций)"
       },
       {
-        "url": "uploads/bereg-atmosphere.png",
+        "url": "data/uploads/bereg-atmosphere.png",
         "label": "Атмосфера — фотоколлаж"
       },
       {
-        "url": "uploads/bereg-reviews.png",
+        "url": "data/uploads/bereg-reviews.png",
         "label": "Отзывы гостей"
       },
       {
-        "url": "uploads/bereg-contacts.png",
+        "url": "data/uploads/bereg-contacts.png",
         "label": "Контакты и бронирование"
       },
       {
-        "url": "uploads/bereg-desktop.png",
+        "url": "data/uploads/bereg-desktop.png",
         "label": "Полная страница (1920px)"
       },
       {
-        "url": "uploads/bereg-mobile.png",
+        "url": "data/uploads/bereg-mobile.png",
         "label": "Мобильная версия (375px)"
       }
     ]
