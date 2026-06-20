@@ -2807,35 +2807,45 @@
          * Fetch projects from API with local JSON fallback.
          */
         function loadProjects() {
-            fetch('http://localhost:5050/api/projects/public')
-                .then(function(res) {
-                    if (!res.ok) throw new Error('API error ' + res.status);
-                    return res.json();
-                })
-                .then(function(data) {
-                    renderPortfolio(data);
-                    renderCaseData(data);
-                })
-                .catch(function() {
-                    // Fallback: load from local JSON
-                    fetch('data/projects.json')
-                        .then(function(res) {
-                            if (!res.ok) throw new Error('JSON error ' + res.status);
-                            return res.json();
-                        })
-                        .then(function(data) {
-                            renderPortfolio(data);
-                            renderCaseData(data);
-                        })
-                        .catch(function() {
-                            // Show empty state
-                            var grid = document.getElementById('portfolioGrid');
-                            if (grid) {
-                                grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:48px 0;">Не удалось загрузить проекты. Попробуйте обновить страницу.</p>';
-                                grid.classList.add('portfolio-grid-loaded');
-                            }
-                        });
-                });
+            var isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+
+            if (isLocal) {
+                // Local dev: try API first, fallback to JSON
+                fetch('http://localhost:5050/api/projects/public')
+                    .then(function(res) {
+                        if (!res.ok) throw new Error('API error ' + res.status);
+                        return res.json();
+                    })
+                    .then(function(data) {
+                        renderPortfolio(data);
+                        renderCaseData(data);
+                    })
+                    .catch(function() {
+                        loadFromJSON();
+                    });
+            } else {
+                // Production: load directly from static JSON
+                loadFromJSON();
+            }
+
+            function loadFromJSON() {
+                fetch('data/projects.json')
+                    .then(function(res) {
+                        if (!res.ok) throw new Error('JSON error ' + res.status);
+                        return res.json();
+                    })
+                    .then(function(data) {
+                        renderPortfolio(data);
+                        renderCaseData(data);
+                    })
+                    .catch(function() {
+                        var grid = document.getElementById('portfolioGrid');
+                        if (grid) {
+                            grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:48px 0;">Не удалось загрузить проекты. Попробуйте обновить страницу.</p>';
+                            grid.classList.add('portfolio-grid-loaded');
+                        }
+                    });
+            }
         }
 
         // Start loading immediately
